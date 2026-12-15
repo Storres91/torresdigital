@@ -13,7 +13,7 @@ export const site = {
   /** Example: 'hola@torresdigital.co'. */
   email: 'santiago@torresdigital.co',
   /** Square photo placed in public/, e.g. '/santiago.webp'. Empty shows initials. */
-  photo: '',
+  photo: '/santiago.webp',
   github: 'Storres91',
   linkedin: 'storres91',
   /** Text pre-filled in the WhatsApp chat. */
