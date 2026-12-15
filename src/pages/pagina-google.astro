@@ -1,0 +1,110 @@
+---
+/**
+ * /pagina-google — one-page flyer for the "Página + Google" offer.
+ * Meant to be sent on WhatsApp or printed (one A4/carta sheet). Spanish only: the buyers are local.
+ * Prices, inclusions and steps come from src/data/pricing.ts, same as the home page.
+ */
+import Base from '../layouts/Base.astro';
+import Receipt from '../components/Receipt.astro';
+import WhatsAppIcon from '../components/WhatsAppIcon.astro';
+import { included, steps } from '../data/pricing.ts';
+import { demoImage } from '../data/demos.ts';
+import { site, whatsappLink, formatPhone } from '../data/site.ts';
+
+const lang = 'es' as const;
+const wa = whatsappLink();
+---
+<Base lang={lang} title="Página + Google · Torres Digital" path="/pagina-google/">
+  <main class="flyer">
+    <section class="top wrap">
+      <div>
+        <a class="mark" href="/">Torres <b>Digital</b> · Medellín</a>
+        <h1>Su negocio en Google Maps y con página propia, por un solo pago</h1>
+        <p class="lede">Los clientes ven sus precios y el horario, y le piden o reservan directo por WhatsApp. Lista en 48 horas.</p>
+        <p class="price"><strong>$490.000</strong> <span>50% para empezar, 50% al entregar</span></p>
+      </div>
+      <figure>
+        <img src={demoImage('barberia', 'phone')} alt="Ejemplo: página de una barbería en el celular" width="360" height="779" />
+        <figcaption>Ejemplo con un negocio ficticio</figcaption>
+      </figure>
+    </section>
+
+    <section class="wrap cols">
+      <div>
+        <h2>Qué recibe</h2>
+        <ol class="list">
+          {included.map((i) => <li><b>{i.title[lang]}</b> {i.body[lang]}</li>)}
+        </ol>
+        <h2>Cómo empezamos</h2>
+        <ol class="list">
+          {steps.map((s) => <li><b>{s.title[lang]}.</b> {s.body[lang]}</li>)}
+        </ol>
+      </div>
+      <div>
+        <Receipt lang={lang} />
+      </div>
+    </section>
+
+    <section class="contact">
+      <div class="wrap">
+        <div><strong>{site.name}</strong><br />Ingeniero de sistemas · {site.city}</div>
+        <div class="ways">
+          <span>
+            <WhatsAppIcon />
+            {wa ? <a href={wa}>{formatPhone(site.whatsapp)}</a> : <span class="blank" aria-label="número pendiente"></span>}
+          </span>
+          {site.email && <a href={`mailto:${site.email}`}>{site.email}</a>}
+          <a href="/">torresdigital.co</a>
+        </div>
+      </div>
+    </section>
+  </main>
+</Base>
+
+<style>
+  .flyer { padding-top: clamp(24px, 4vw, 48px); }
+  .mark { font-family: var(--serif); text-decoration: none; font-size: 17px; }
+  .mark b { color: var(--acc); font-weight: 400; }
+  .top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 260px); gap: var(--gap); align-items: center; padding-bottom: 36px; border-bottom: 1px solid var(--rule); }
+  h1 { font-size: clamp(36px, 5.4vw, 60px); margin: 22px 0 18px; max-width: 18ch; }
+  .lede { font-size: 19px; line-height: 1.45; max-width: 40ch; }
+  .price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; margin: 22px 0 0; }
+  .price strong { font-family: var(--serif); font-weight: 400; font-size: clamp(40px, 5vw, 56px); color: var(--acc); line-height: 1; }
+  .price span { color: var(--mute); }
+  figure { margin: 0; }
+  figure img { display: block; width: 100%; height: auto; border: 8px solid var(--ink); border-radius: 22px; }
+  figcaption { font-size: 13px; color: var(--mute); margin-top: 8px; text-align: center; }
+  .cols { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--gap); padding-block: 36px; }
+  h2 { font-size: 26px; margin: 0 0 12px; }
+  h2:not(:first-child) { margin-top: 28px; }
+  .list { margin: 0; padding-left: 1.3em; }
+  .list li { padding: 6px 0; }
+  .list li::marker { color: var(--acc); font-family: var(--serif); }
+  .contact { background: var(--ink); color: var(--bg); padding: 28px 0; }
+  .contact .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; }
+  .contact strong { font-family: var(--serif); font-weight: 400; font-size: 26px; }
+  .ways { display: flex; flex-wrap: wrap; gap: 10px 28px; align-items: center; font-size: 17px; }
+  .ways > span { display: inline-flex; align-items: center; gap: 8px; }
+  .ways :global(svg) { width: 20px; height: 20px; }
+  .ways a:hover { color: inherit; opacity: 0.8; }
+  .blank { display: inline-block; width: 170px; border-bottom: 2px solid currentColor; height: 1.2em; }
+  @media (max-width: 760px) {
+    .top, .cols { grid-template-columns: minmax(0, 1fr); }
+    figure { max-width: 220px; }
+  }
+  @media print {
+    @page { margin: 12mm; }
+    :global(html) { font-size: 13px; }
+    .flyer { padding-top: 0; zoom: 0.78; }
+    h1 { font-size: 40px; margin: 12px 0; }
+    .list li { padding: 3px 0; }
+    .top { grid-template-columns: minmax(0, 1fr) 140px; padding-bottom: 14px; }
+    .lede { font-size: 15px; }
+    .cols { padding-block: 18px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; }
+    figure { max-width: none; }
+    h2 { font-size: 20px; }
+    .contact { padding: 12px 0; }
+    .contact .wrap { flex-wrap: nowrap; }
+    .contact { background: none; color: #000; border-top: 2px solid #000; }
+  }
+</style>
