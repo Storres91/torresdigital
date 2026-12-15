@@ -6,7 +6,7 @@ const initials = site.name.split(' ').map((w) => w[0]).join('');
 <section class="band" id="quien">
   <div class="wrap split">
     <div class="me">
-      {site.photo ? <img src={site.photo} alt={site.name} width="96" height="96" /> : <div class="ph" aria-hidden="true">{initials}</div>}
+      {site.photo ? <img src={site.photo} alt={site.name} width="160" height="160" /> : <div class="ph" aria-hidden="true">{initials}</div>}
       <h2>Quién está detrás</h2>
     </div>
     <div class="txt">
@@ -23,7 +23,7 @@ const initials = site.name.split(' ').map((w) => w[0]).join('');
 
 <style>
   .me { display: grid; gap: 22px; align-content: start; }
-  .ph, img { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; }
+  .ph, img { width: 160px; height: 160px; border-radius: 50%; object-fit: cover; }
   .ph { display: grid; place-items: center; background: var(--acc); color: var(--on); font-family: var(--serif); font-size: 32px; }
   .big { font-family: var(--serif); font-size: clamp(21px, 2vw, 26px); line-height: 1.4; }
   .txt p:not(.big) { color: var(--mute); }

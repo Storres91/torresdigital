@@ -2,7 +2,7 @@
 /** Spanish home hero: leads with what the business gets, not with my name. */
 import DemoViewer from './DemoViewer.astro';
 import WhatsAppIcon from './WhatsAppIcon.astro';
-import { whatsappLink } from '../data/site.ts';
+import { site, whatsappLink } from '../data/site.ts';
 import { proof } from '../data/home.ts';
 const wa = whatsappLink();
 ---
@@ -16,7 +16,7 @@ const wa = whatsappLink();
         <a class="btn main" href={wa ?? '#contacto'} target="_blank" rel="noopener"><WhatsAppIcon />Escríbame por WhatsApp</a>
         <a class="btn" href="#ejemplos">Ver ejemplos</a>
       </div>
-      <p class="who">Lo hace <b>Santiago Torres</b>, desarrollador de software y exintegrante del equipo de facturación de Mercado Libre. Trabajo directo con usted, sin intermediarios.</p>
+      <p class="who">{site.photo && <img src={site.photo} alt="" width="48" height="48" />}<span>Lo hace <b>Santiago Torres</b>, desarrollador de software y exintegrante del equipo de facturación de Mercado Libre. Trabajo directo con usted, sin intermediarios.</span></p>
     </div>
     <DemoViewer lang="es" />
   </div>
@@ -33,6 +33,8 @@ const wa = whatsappLink();
   h1 { font-size: clamp(40px, 5.6vw, 72px); letter-spacing: -0.02em; line-height: 1.02; max-width: 13ch; }
   .lede { font-size: clamp(18px, 1.5vw, 20px); line-height: 1.5; margin: 24px 0 30px; max-width: 40ch; }
   .who { font-size: 15px; color: var(--mute); margin-top: 26px; max-width: 44ch; }
+  .who { display: flex; gap: 14px; align-items: center; }
+  .who img { width: 48px; height: 48px; border-radius: 50%; flex: none; object-fit: cover; }
   .who b { color: var(--ink); font-weight: 600; }
   .proof { list-style: none; margin: clamp(40px, 6vw, 72px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--rule); }
   .proof li { padding: 22px 24px 26px 0; display: flex; align-items: baseline; gap: 14px; }
