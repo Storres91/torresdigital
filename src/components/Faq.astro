@@ -3,7 +3,9 @@ import { faq } from '../data/home.ts';
 import type { Lang } from '../i18n/types.ts';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
+const ld = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q[lang], acceptedAnswer: { '@type': 'Answer', text: f.a[lang] } })) };
 ---
+<script type="application/ld+json" set:html={JSON.stringify(ld)} />
 <section class="band" id="preguntas">
   <div class="wrap split">
     <h2>{lang === 'es' ? 'Preguntas frecuentes' : 'Questions'}</h2>

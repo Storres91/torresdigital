@@ -20,7 +20,7 @@ const links: [string, string][] = lang === 'es'
       <a href="/" hreflang="es" lang="es" aria-current={lang === 'es' ? 'page' : undefined}>ES</a>
       <a href="/en/" hreflang="en" lang="en" aria-current={lang === 'en' ? 'page' : undefined}>EN</a>
     </div>
-    {lang === 'es' && wa && <a class="cta" href={wa} target="_blank" rel="noopener"><WhatsAppIcon /><span>Escríbame</span></a>}
+    {lang === 'es' && wa && <a class="cta" href={wa} target="_blank" rel="noopener" aria-label="Escribir por WhatsApp"><WhatsAppIcon /><span>Escríbame</span></a>}
   </div>
 </header>
 
