@@ -1,0 +1,51 @@
+---
+import { roles, stack } from '../data/experience.ts';
+import type { Lang } from '../i18n/types.ts';
+import { ui } from '../i18n/ui.ts';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+---
+<section class="band" id="experiencia">
+  <div class="wrap split">
+    <div>
+      <h2>{ui.experience.title[lang]}</h2>
+      <p class="sub">{ui.experience.sub[lang]}</p>
+    </div>
+    <ol class="log">
+      {roles.map((r) => (
+        <li>
+          <span class="when">{r.when[lang]}</span>
+          <div>
+            <h3>{r.title[lang]}</h3>
+            {r.org && <div class="org">{r.org[lang]}</div>}
+            {r.points.map((p) => <p>{p[lang]}</p>)}
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+  <div class="wrap tools">
+    <h2>{ui.stack.title[lang]}</h2>
+    <div class="grid">
+      {stack.map((g) => <div><h3 class="g">{g.group[lang]}</h3><p>{g.items.join(' · ')}</p></div>)}
+    </div>
+  </div>
+</section>
+
+<style>
+  .log { margin: 0; padding: 0; list-style: none; border-top: 2px solid var(--ink); }
+  .log li { display: grid; grid-template-columns: minmax(0, 10em) minmax(0, 1fr); gap: 8px 32px; padding: 22px 0; border-bottom: 1px solid var(--rule); }
+  .when { font-variant-numeric: tabular-nums; color: var(--mute); font-size: 15px; padding-top: 4px; }
+  .log h3 { font-size: 24px; margin-bottom: 4px; }
+  .org { color: var(--acc); font-size: 15px; margin-bottom: 10px; }
+  .log p { margin-bottom: 0.5em; }
+  @media (max-width: 600px) { .log li { grid-template-columns: minmax(0, 1fr); } }
+  .tools { margin-top: clamp(56px, 8vw, 96px); }
+  .tools h2 { margin-bottom: 32px; }
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 2px solid var(--ink); }
+  .grid > div { padding: 18px 24px 18px 0; border-bottom: 1px solid var(--rule); }
+  .g { font-family: var(--sans); font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+  .grid p { font-family: var(--mono); font-size: 14px; margin: 0; }
+  @media (max-width: 760px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+</style>

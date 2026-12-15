@@ -1,0 +1,46 @@
+---
+import { demos, demoImage, demoLive } from '../data/demos.ts';
+import type { Lang } from '../i18n/types.ts';
+import { ui } from '../i18n/ui.ts';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const first = demos[0]!;
+const payload = demos.map((d) => ({ id: d.id, name: d.name, mode: d.mode[lang], desktop: demoImage(d.id, 'desktop'), phone: demoImage(d.id, 'phone'), live: demoLive(d.id) }));
+const alt = lang === 'es' ? ['versión de escritorio', 'versión de celular'] : ['desktop version', 'phone version'];
+---
+<demo-viewer class="viewer" data-demos={JSON.stringify(payload)} data-alt={JSON.stringify(alt)}>
+  <div class="tabs" role="tablist" aria-label="Demos">
+    {demos.map((d, i) => <button type="button" role="tab" aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{d.label[lang]}</button>)}
+  </div>
+  <div class="stage">
+    <img class="d" src={demoImage(first.id, 'desktop')} alt={`${first.name}, ${alt[0]}`} width="960" height="578" fetchpriority="high" />
+    <img class="m" src={demoImage(first.id, 'phone')} alt={`${first.name}, ${alt[1]}`} width="360" height="779" />
+  </div>
+  <div class="cap">
+    <span class="now"><b>{first.name}</b> · {first.mode[lang]}</span>
+    <a class="live" href={demoLive(first.id)} target="_blank" rel="noopener">{lang === 'es' ? 'Abrir la demo' : 'Open the demo'} ↗</a>
+    <span class="note">{ui.hero.demosNote[lang]}</span>
+  </div>
+</demo-viewer>
+
+<script>
+  import { DemoViewer } from '../scripts/demo-viewer.ts';
+  customElements.define('demo-viewer', DemoViewer);
+</script>
+
+<style>
+  .viewer { display: grid; gap: 14px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 0 4px; border-bottom: 1px solid var(--rule); }
+  .tabs button { background: none; border: 0; border-bottom: 2px solid transparent; padding: 10px 8px 9px; min-height: 44px; font-size: 14px; color: var(--mute); margin-bottom: -1px; }
+  .tabs button[aria-selected='true'] { color: var(--ink); border-color: var(--acc); }
+  .stage { position: relative; padding: 0 13% 9% 0; }
+  .stage img { height: auto; background: var(--tint); object-fit: cover; object-position: top; }
+  .d { display: block; width: 100%; aspect-ratio: 960 / 578; border: 1px solid var(--rule); border-radius: 4px; }
+  .m { position: absolute; right: 0; bottom: 0; width: 27%; aspect-ratio: 360 / 779; border: 6px solid var(--ink); border-radius: 14px; }
+  .cap { font-size: 14px; color: var(--mute); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .cap b { color: var(--ink); font-weight: 500; }
+  .cap .now { flex: 1 1 auto; }
+  .live { color: var(--acc); }
+  .note { flex-basis: 100%; }
+</style>

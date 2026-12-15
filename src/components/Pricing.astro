@@ -1,0 +1,39 @@
+---
+import Receipt from './Receipt.astro';
+import { included } from '../data/pricing.ts';
+import type { Lang } from '../i18n/types.ts';
+import { ui } from '../i18n/ui.ts';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+---
+<section class="band" id="precios">
+  <div class="wrap split">
+    <div>
+      <h2>{ui.pricing.title[lang]}</h2>
+      <p class="sub">{ui.pricing.sub[lang]}</p>
+      {lang === 'es' && <p class="sub"><a href="/pagina-google/">Ver el volante para compartir por WhatsApp o imprimir</a></p>}
+    </div>
+    <Receipt lang={lang} />
+  </div>
+
+  <div class="wrap split incl-row">
+    <h3 class="incl-title">{ui.pricing.included[lang]}</h3>
+    <div>
+      <ol class="incl">
+        {included.map((i) => <li><span><b>{i.title[lang]}</b> {i.body[lang]}</span></li>)}
+      </ol>
+      <p class="no">{ui.pricing.exclusions[lang]}</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .incl-row { margin-top: 56px; }
+  .incl-title { font-size: 26px; }
+  .incl { margin: 0; padding: 0; list-style: none; counter-reset: i; border-top: 1px solid var(--rule); }
+  .incl li { counter-increment: i; display: grid; grid-template-columns: 2.2em minmax(0, 1fr); padding: 14px 0; border-bottom: 1px solid var(--rule); }
+  .incl li::before { content: counter(i) '.'; color: var(--acc); font-family: var(--serif); }
+  .incl b { font-weight: 600; }
+  .no { margin-top: 22px; font-size: 15px; color: var(--mute); }
+</style>

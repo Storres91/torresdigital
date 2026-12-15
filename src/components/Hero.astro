@@ -1,0 +1,49 @@
+---
+import DemoViewer from './DemoViewer.astro';
+import WhatsAppIcon from './WhatsAppIcon.astro';
+import { site, whatsappLink } from '../data/site.ts';
+import type { Lang } from '../i18n/types.ts';
+import { ui } from '../i18n/ui.ts';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const wa = whatsappLink();
+const [first, last] = site.name.split(' ');
+---
+<div class="hero" id="trabajo">
+  <div class="wrap split">
+    <div>
+      <h1><span>{first}</span><span>{last}</span></h1>
+      <p class="lede">{ui.hero.lede[lang]}</p>
+      <div class="btns">
+        <a class="btn main" href={wa ?? '#contacto'} target={wa ? '_blank' : undefined} rel={wa ? 'noopener' : undefined}>
+          <WhatsAppIcon />{ui.hero.wa[lang]}
+        </a>
+        <a class="btn" href={lang === 'es' ? '#precios' : '#experiencia'}>{ui.hero.second[lang]}</a>
+      </div>
+      {!wa && <p class="pending">Falta el número de WhatsApp: se pone en <code>src/data/site.ts</code>.</p>}
+      <div class="facts">
+        <span>{site.city}</span>
+        <span>{ui.hero.clock[lang]} <time id="clock" data-tz={site.timeZone} data-locale={lang === 'es' ? 'es-CO' : 'en-US'}></time></span>
+        <span>{ui.hero.langs[lang]}</span>
+      </div>
+    </div>
+    <DemoViewer lang={lang} />
+  </div>
+</div>
+
+<script>
+  import { startClock } from '../scripts/clock.ts';
+  startClock(document.getElementById('clock'));
+</script>
+
+<style>
+  .hero { padding: clamp(32px, 6vw, 72px) 0 clamp(40px, 6vw, 80px); border-bottom: 1px solid var(--rule); }
+  h1 { font-size: clamp(46px, 7.4vw, 96px); letter-spacing: -0.015em; line-height: 0.98; }
+  h1 span { display: block; }
+  .lede { font-size: clamp(18px, 1.6vw, 21px); line-height: 1.45; margin: 24px 0 28px; max-width: 30ch; }
+  @media (max-width: 880px) { .lede { max-width: 40ch; } }
+  .facts { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; color: var(--mute); border-top: 1px solid var(--rule); padding-top: 14px; margin-top: 28px; }
+  .facts span { white-space: nowrap; }
+  .pending { font-size: 13px; color: var(--mute); margin-top: 10px; }
+</style>

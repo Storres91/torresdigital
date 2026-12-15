@@ -1,0 +1,20 @@
+---
+import { site } from '../data/site.ts';
+import type { Lang } from '../i18n/types.ts';
+import { ui } from '../i18n/ui.ts';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const year = new Date().getFullYear();
+---
+<footer>
+  <div class="wrap">
+    <span>© {year} {site.name} · {site.brand} · Medellín</span>
+    <span>{ui.footer.built[lang]}</span>
+  </div>
+</footer>
+
+<style>
+  footer { padding: 28px 0 40px; font-size: 13px; color: var(--mute); }
+  .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+</style>

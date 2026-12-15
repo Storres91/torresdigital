@@ -1,0 +1,46 @@
+---
+import WhatsAppIcon from './WhatsAppIcon.astro';
+import { site, whatsappLink, formatPhone } from '../data/site.ts';
+import type { Lang } from '../i18n/types.ts';
+import { ui } from '../i18n/ui.ts';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const wa = whatsappLink();
+const pending = ui.contact.pending[lang];
+const initials = site.name.split(' ').map((w) => w[0]).join('');
+---
+<section id="contacto">
+  <div class="wrap">
+    {site.photo
+      ? <img class="photo" src={site.photo} alt={site.name} width="120" height="120" />
+      : <div class="photo" aria-hidden="true">{initials}</div>}
+    <h2>{ui.contact.title[lang]}</h2>
+    <p class="sub">{ui.contact.sub[lang]}</p>
+    <div class="btns">
+      <a class="btn main" href={wa ?? '#contacto'} target={wa ? '_blank' : undefined} rel={wa ? 'noopener' : undefined}><WhatsAppIcon />{ui.hero.wa[lang]}</a>
+    </div>
+    <ul class="ways">
+      <li><small>WhatsApp</small>{wa ? <a href={wa}>{formatPhone(site.whatsapp)}</a> : <span>{pending}</span>}</li>
+      <li><small>{ui.contact.email[lang]}</small>{site.email ? <a href={`mailto:${site.email}`}>{site.email}</a> : <span>{pending}</span>}</li>
+      <li><small>GitHub</small><a href={`https://github.com/${site.github}`}>@{site.github}</a></li>
+      <li><small>LinkedIn</small><a href={`https://www.linkedin.com/in/${site.linkedin}`}>in/{site.linkedin}</a></li>
+    </ul>
+  </div>
+</section>
+
+<style>
+  section { background: var(--ink); color: var(--bg); padding: clamp(56px, 8vw, 104px) 0; }
+  h2 { max-width: none; font-size: clamp(40px, 6vw, 76px); }
+  .sub { color: inherit; opacity: 0.75; }
+  .btns { margin-top: 24px; }
+  .btn.main { background: var(--bg); color: var(--ink); border-color: var(--bg); }
+  .btn.main:hover { color: var(--ink); }
+  .photo { width: 120px; height: 120px; object-fit: cover; border: 1px dashed color-mix(in srgb, var(--bg) 50%, transparent); display: grid; place-items: center; font-family: var(--serif); font-size: 36px; margin-bottom: 28px; }
+  img.photo { border: 0; }
+  .ways { margin: 36px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid color-mix(in srgb, var(--bg) 30%, transparent); }
+  li { padding: 16px 20px 16px 0; font-size: 17px; overflow-wrap: anywhere; }
+  small { display: block; font-size: 13px; opacity: 0.65; margin-bottom: 4px; }
+  a:hover { color: inherit; opacity: 0.8; }
+  @media (max-width: 760px) { .ways { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+</style>

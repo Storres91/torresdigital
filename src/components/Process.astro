@@ -1,0 +1,31 @@
+---
+import { steps } from '../data/pricing.ts';
+import type { Lang } from '../i18n/types.ts';
+import { ui } from '../i18n/ui.ts';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+---
+<section class="band" id="como">
+  <div class="wrap">
+    <h2>{ui.process.title[lang]}</h2>
+    <p class="sub">{ui.process.sub[lang]}</p>
+    <ol class="steps">
+      {steps.map((s) => <li><strong>{s.title[lang]}</strong><p>{s.body[lang]}</p></li>)}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .steps { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 40px 0 0; border-top: 2px solid var(--ink); }
+  li { padding: 16px 18px 0 0; position: relative; }
+  li::before { content: ''; position: absolute; top: -7px; left: 0; width: 12px; height: 12px; border-radius: 50%; background: var(--bg); border: 2px solid var(--ink); }
+  li:last-child::before { background: var(--acc); border-color: var(--acc); }
+  strong { font-weight: 400; font-family: var(--serif); font-size: 22px; display: block; margin: 6px 0; }
+  p { font-size: 15px; color: var(--mute); }
+  @media (max-width: 760px) {
+    .steps { grid-template-columns: minmax(0, 1fr); border-top: 0; border-left: 2px solid var(--ink); margin-left: 6px; }
+    li { padding: 0 0 22px 22px; }
+    li::before { top: 4px; left: -7px; }
+  }
+</style>

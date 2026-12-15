@@ -1,0 +1,30 @@
+---
+/** The whole page. Spanish leads with the local offer; English leads with experience. */
+import Base from '../layouts/Base.astro';
+import Header from './Header.astro';
+import Hero from './Hero.astro';
+import Pricing from './Pricing.astro';
+import Process from './Process.astro';
+import Experience from './Experience.astro';
+import Contact from './Contact.astro';
+import Footer from './Footer.astro';
+import { site } from '../data/site.ts';
+import type { Lang } from '../i18n/types.ts';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const title = lang === 'es'
+  ? `${site.name} · Páginas para negocios en Medellín`
+  : `${site.name} · Software developer, Medellín`;
+---
+<Base lang={lang} title={title}>
+  <Header lang={lang} />
+  <Hero lang={lang} />
+  <main>
+    {lang === 'es'
+      ? <><Pricing lang={lang} /><Process lang={lang} /><Experience lang={lang} /></>
+      : <><Experience lang={lang} /><Pricing lang={lang} /><Process lang={lang} /></>}
+    <Contact lang={lang} />
+  </main>
+  <Footer lang={lang} />
+</Base>
