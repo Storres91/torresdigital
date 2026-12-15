@@ -1,0 +1,56 @@
+---
+import '../styles/global.css';
+import ThemeToggle from '../components/ThemeToggle.astro';
+import { site } from '../data/site.ts';
+import { homePath, type Lang } from '../i18n/types.ts';
+import { ui } from '../i18n/ui.ts';
+
+interface Props { lang: Lang; title: string; /** Set for pages other than the home pages. */ path?: string }
+const { lang, title, path } = Astro.props;
+const canonical = new URL(path ?? homePath(lang), site.url).href;
+const description = ui.meta.description[lang];
+const ogImage = new URL('/demos/barberia-desktop.webp', site.url).href;
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfessionalService',
+  name: site.brand,
+  url: site.url,
+  areaServed: 'Medellín',
+  address: { '@type': 'PostalAddress', addressLocality: 'Medellín', addressCountry: 'CO' },
+  founder: {
+    '@type': 'Person',
+    name: site.name,
+    jobTitle: 'Software developer',
+    sameAs: [`https://github.com/${site.github}`, `https://www.linkedin.com/in/${site.linkedin}`],
+  },
+};
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {!path && <link rel="alternate" hreflang="es" href={new URL('/', site.url).href} />}
+    {!path && <link rel="alternate" hreflang="en" href={new URL('/en/', site.url).href} />}
+    {!path && <link rel="alternate" hreflang="x-default" href={new URL('/', site.url).href} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:locale" content={lang === 'es' ? 'es_CO' : 'en_US'} />
+    <meta name="theme-color" content="#0b5d63" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+    <script is:inline>
+      try { const m = localStorage.getItem('mode'); if (m === 'light' || m === 'dark') document.documentElement.dataset.theme = m; } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <slot />
+    <ThemeToggle lang={lang} />
+  </body>
+</html>
