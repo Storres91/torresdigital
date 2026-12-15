@@ -1,0 +1,57 @@
+/* Self-hosted fonts, Latin subset only (Spanish + English). */
+@import '@fontsource/libre-caslon-text/latin-400.css';
+@import '@fontsource/inter/latin-400.css';
+@import '@fontsource/inter/latin-500.css';
+@import '@fontsource/inter/latin-600.css';
+@import '@fontsource/jetbrains-mono/latin-400.css';
+@import '@fontsource/jetbrains-mono/latin-500.css';
+
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#ffffff, #0d1416);
+  --ink: light-dark(#14161a, #e4eaea);
+  --mute: light-dark(#5b6066, #97a3a5);
+  --rule: light-dark(#d9dcdf, #26343a);
+  --tint: light-dark(#eef4f4, #132024);
+  --acc: light-dark(#0b5d63, #6cc1c3);
+  --on: light-dark(#ffffff, #0d1416);
+  --serif: 'Libre Caslon Text', Charter, 'Iowan Old Style', Georgia, serif;
+  --sans: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+  --gap: clamp(28px, 5vw, 72px);
+}
+:root[data-theme='light'] { color-scheme: light; }
+:root[data-theme='dark'] { color-scheme: dark; }
+
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-padding-top: 72px; scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 16px/1.6 var(--sans); overflow-x: clip; -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a:hover { color: var(--acc); }
+:focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 400; line-height: 1.05; margin: 0; }
+h2 { font-size: clamp(32px, 4.2vw, 48px); max-width: 16ch; }
+p { margin: 0 0 1em; max-width: 62ch; }
+button { font: inherit; color: inherit; cursor: pointer; }
+
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px); }
+.split {
+  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: var(--gap); align-items: start;
+}
+@media (max-width: 880px) { .split { grid-template-columns: minmax(0, 1fr); } }
+.band { padding: clamp(56px, 8vw, 104px) 0; border-bottom: 1px solid var(--rule); }
+.sub { color: var(--mute); margin-top: 18px; }
+
+.btns { display: flex; gap: 10px; flex-wrap: wrap; }
+.btn {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 20px;
+  border-radius: 3px; font-weight: 500; font-size: 16px; text-decoration: none; border: 1px solid currentColor;
+}
+.btn.main { background: var(--acc); border-color: var(--acc); color: var(--on); }
+.btn.main:hover { color: var(--on); filter: brightness(1.1); }
+.btn svg { width: 18px; height: 18px; }
