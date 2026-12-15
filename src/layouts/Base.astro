@@ -16,6 +16,10 @@ const schema = {
   name: site.brand,
   url: site.url,
   areaServed: 'Medellín',
+  telephone: site.whatsapp ? `+${site.whatsapp}` : undefined,
+  email: site.email || undefined,
+  image: site.photo ? new URL(site.photo, site.url).href : undefined,
+  makesOffer: { '@type': 'Offer', name: 'Página + Google', price: 490000, priceCurrency: 'COP', description: 'Página web para el celular con pedidos o citas por WhatsApp y perfil de Google Maps.' },
   address: { '@type': 'PostalAddress', addressLocality: 'Medellín', addressCountry: 'CO' },
   founder: {
     '@type': 'Person',
