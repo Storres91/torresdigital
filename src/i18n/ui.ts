@@ -43,8 +43,8 @@ export const ui = {
   experience: {
     title: { es: 'Antes de los negocios locales, backend', en: 'Backend developer, 2021 to now' },
     sub: {
-      es: 'Ingeniero de Sistemas de la Universidad EIA, con beca completa. Si busca a alguien para un proyecto de software, también trabajo remoto.',
-      en: 'Systems and Computer Engineering at EIA University, Medellín, on a full academic scholarship. Open to remote contract and full-time roles.',
+      es: 'Desarrollador de software, antes en Mercado Libre. Estudié Ingeniería de Sistemas en la Universidad EIA con beca completa (2020–2023, sin terminar). Si busca a alguien para un proyecto de software, también trabajo remoto.',
+      en: 'Studied Systems and Computer Engineering at EIA University, Medellín (2020–2023, full scholarship, did not finish). Open to remote contract and full-time roles.',
     },
   },
   stack: { title: { es: 'Con qué trabajo', en: 'Tools' } },
