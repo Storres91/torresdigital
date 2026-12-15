@@ -27,4 +27,4 @@ export const demos: Demo[] = [
 export const demoImage = (id: string, kind: 'desktop' | 'phone'): string => `/demos/${id}-${kind}.webp`;
 
 /** Public copies of the demos (repo Storres91/demos on GitHub Pages). */
-export const demoLive = (id: string): string => `https://storres91.github.io/demos/${id}/`;
+export const demoLive = (id: string): string => `https://ejemplos.torresdigital.co/${id}/`;
