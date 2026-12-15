@@ -1,39 +1,44 @@
 ---
+import WhatsAppIcon from './WhatsAppIcon.astro';
+import { whatsappLink } from '../data/site.ts';
 import { homePath, type Lang } from '../i18n/types.ts';
-import { ui } from '../i18n/ui.ts';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
-const links = [
-  ['#trabajo', ui.nav.work],
-  ['#precios', ui.nav.pricing],
-  ['#experiencia', ui.nav.experience],
-  ['#contacto', ui.nav.contact],
-] as const;
+const wa = whatsappLink();
+const links: [string, string][] = lang === 'es'
+  ? [['#ejemplos', 'Ejemplos'], ['#precios', 'Precios'], ['#como', 'Cómo funciona'], ['#preguntas', 'Preguntas']]
+  : [['#trabajo', 'Work'], ['#experiencia', 'Experience'], ['#precios', 'Pricing'], ['#contacto', 'Contact']];
 ---
 <header>
   <div class="wrap">
-    <a class="mark" href={homePath(lang)}>Torres <b>Digital</b></a>
+    <a class="mark" href={homePath(lang)}><span class="sq" aria-hidden="true">T</span>Torres <b>Digital</b></a>
     <nav aria-label={lang === 'es' ? 'Secciones' : 'Sections'}>
-      {links.map(([href, label]) => <a href={href}>{label[lang]}</a>)}
+      {links.map(([href, label]) => <a href={href}>{label}</a>)}
     </nav>
     <div class="lang" aria-label="Idioma / Language">
       <a href="/" hreflang="es" lang="es" aria-current={lang === 'es' ? 'page' : undefined}>ES</a>
       <a href="/en/" hreflang="en" lang="en" aria-current={lang === 'en' ? 'page' : undefined}>EN</a>
     </div>
+    {lang === 'es' && wa && <a class="cta" href={wa} target="_blank" rel="noopener"><WhatsAppIcon /><span>Escríbame</span></a>}
   </div>
 </header>
 
 <style>
-  header { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--rule); }
-  .wrap { display: flex; align-items: center; gap: 24px; min-height: 60px; flex-wrap: wrap; }
-  .mark { font-family: var(--serif); font-size: 19px; text-decoration: none; margin-right: auto; }
+  header { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--rule); }
+  .wrap { display: flex; align-items: center; gap: 22px; min-height: 64px; }
+  .mark { display: inline-flex; align-items: center; gap: 10px; font-family: var(--serif); font-size: 19px; text-decoration: none; margin-right: auto; white-space: nowrap; }
   .mark b { color: var(--acc); font-weight: 400; }
-  nav { display: flex; gap: 20px; font-size: 15px; }
+  .sq { width: 30px; height: 30px; border-radius: 6px; background: var(--acc); color: var(--on); display: grid; place-items: center; font-size: 17px; }
+  nav { display: flex; gap: 22px; font-size: 15px; }
   nav a { text-decoration: none; color: var(--mute); }
   nav a:hover { color: var(--ink); }
-  .lang { display: flex; border: 1px solid var(--rule); border-radius: 3px; }
-  .lang a { padding: 0 12px; min-height: 36px; display: grid; place-items: center; font-size: 14px; color: var(--mute); text-decoration: none; }
+  .lang { display: flex; border: 1px solid var(--rule); border-radius: 4px; }
+  .lang a { padding: 0 10px; min-height: 34px; display: grid; place-items: center; font-size: 13px; color: var(--mute); text-decoration: none; }
   .lang a[aria-current='page'] { background: var(--ink); color: var(--bg); }
-  @media (max-width: 760px) { nav { display: none; } }
+  .cta { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; border-radius: 4px; background: var(--acc); color: var(--on); text-decoration: none; font-weight: 500; font-size: 15px; }
+  .cta:hover { color: var(--on); filter: brightness(1.1); }
+  .cta :global(svg) { width: 17px; height: 17px; }
+  @media (max-width: 900px) { nav { display: none; } }
+  @media (max-width: 420px) { .cta span { display: none; } .cta { padding: 0 12px; } .wrap { gap: 12px; } }
 </style>
