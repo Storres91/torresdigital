@@ -104,11 +104,12 @@ h1 .w2{color:transparent;-webkit-text-stroke:2px rgba(255,255,255,.9)}
 .bar{height:30px;display:flex;align-items:center;gap:6px;padding:0 12px;background:#eef0f6;border-radius:14px 14px 0 0;color:#5b6180;font-size:12px}
 .bar i{width:9px;height:9px;border-radius:50%;background:#d5d8e4}.bar i:nth-child(1){background:#ff6058}.bar i:nth-child(2){background:#ffbd2e}.bar i:nth-child(3){background:#28c840}
 .bar span{margin-inline:auto;background:#fff;border-radius:6px;padding:2px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60%}
-.win>img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top;border-radius:0 0 14px 14px;pointer-events:none}
+.win>img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;object-position:top;border-radius:0 0 14px 14px;pointer-events:none}
 .phone{position:absolute;right:-5%;bottom:-8%;width:21%;aspect-ratio:9/19;border-radius:18px;overflow:hidden;border:5px solid #0e1220;background:#0e1220;box-shadow:0 30px 40px -16px rgba(0,0,0,.5);transition:transform .9s cubic-bezier(.22,.8,.2,1) .15s,opacity .6s .15s;transform:translateY(30px) rotate(6deg);opacity:0}
 .phone img{width:100%;height:100%;object-fit:cover;object-position:top;display:block;pointer-events:none}
 .win.on .phone{opacity:1;transform:translateY(0) rotate(4deg)}
 .win img:not([src]){visibility:hidden}
+.win.on{cursor:pointer}
 .win.pw{border-radius:26px;overflow:hidden;border:6px solid #0e1220;background:#0e1220;box-shadow:0 30px 50px -20px rgba(10,20,80,.5)}
 .win.pw>img{display:block;width:100%;height:auto;aspect-ratio:360/779;object-fit:cover;object-position:top;pointer-events:none}
 .nav{position:absolute;top:50%;translate:0 -50%;z-index:300;width:56px;height:56px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#0e1220;box-shadow:0 10px 30px -8px rgba(10,20,80,.4);cursor:pointer;display:grid;place-items:center;backdrop-filter:blur(8px)}
@@ -158,7 +159,7 @@ h1 .w2{color:transparent;-webkit-text-stroke:2px rgba(255,255,255,.9)}
 @keyframes bl{50%{opacity:.25}}
 .ch-n{margin:0;padding:0 18px 14px;font-size:12px;color:var(--mut);text-align:center}
 .me2{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(24px,4vw,48px);align-items:center;background:var(--card);border-radius:28px;padding:clamp(24px,4vw,48px)}
-.me2 img{width:clamp(120px,16vw,200px);aspect-ratio:1;border-radius:24px;object-fit:cover;display:block;rotate:-3deg;box-shadow:0 24px 40px -20px rgba(10,20,80,.45)}
+.me2 img{width:clamp(120px,16vw,200px);height:auto;aspect-ratio:1;border-radius:24px;object-fit:cover;display:block;rotate:-3deg;box-shadow:0 24px 40px -20px rgba(10,20,80,.45)}
 .me2 h2{font-size:clamp(28px,3.6vw,42px)}
 .me2 p{margin:12px 0 0;max-width:60ch}
 .facts{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
@@ -295,7 +296,7 @@ const flow=document.getElementById('flow'),cap=document.getElementById('cap'),N=
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const mq=matchMedia('(max-width: 760px)');
 const host=id=>id==='cart'?'cartera, panel del negocio':'ejemplos.torresdigital.co/'+id;
-const STEP=3000,PAUSE=8000;
+const STEP=6000,PAUSE=8000;
 let wins=[],pos=0,shown=-1,drag=null,tw=null,raf=0,atimer=0,hover=false,focus=false,onScreen=false,near=false,holdUntil=0;
 // Phones get the phone frame only; desktops get the browser window with the phone on top.
 // Images load once the carousel is within a viewport, and only for the windows that are visible (three on phones, five on desktop).
@@ -329,10 +330,13 @@ const tween=b=>{tw={a:pos,b,t:performance.now()};kick()};
 // Auto-advance only while visible, the tab is shown, and nobody is hovering, focused or recently touching.
 function schedule(){clearTimeout(atimer);if(reduce||!onScreen||document.hidden||hover||focus||drag||tw)return;
  const wait=Math.max(STEP,holdUntil-performance.now());atimer=setTimeout(()=>{if(hover||focus||drag||!onScreen||document.hidden)return;if(performance.now()<holdUntil){schedule();return}cap.setAttribute('aria-live','off');tween(Math.round(pos)+1)},wait)}
+// Clicking the centered window opens that demo, the same target as the caption link.
+const openDemo=i=>{if(i<0)return;const live=demos[i][4];window.umami?.track('demo-open-'+(live||'cartera')+'-image');
+ location.href=live?`https://ejemplos.torresdigital.co/${live}/`:'https://wa.me/573334332618?text='+encodeURIComponent('Hola, quiero ver la demo de Cartera por WhatsApp')};
 const manual=k=>{holdUntil=performance.now()+PAUSE;cap.setAttribute('aria-live','polite');clearTimeout(atimer);tween(Math.round(pos)+k)};
 document.getElementById('prev').onclick=()=>manual(-1);
 document.getElementById('next').onclick=()=>manual(1);
-flow.addEventListener('keydown',e=>{if(e.key==='ArrowRight')manual(1);if(e.key==='ArrowLeft')manual(-1)});
+flow.addEventListener('keydown',e=>{if(e.key==='ArrowRight')manual(1);if(e.key==='ArrowLeft')manual(-1);if(e.key==='Enter'&&e.target===flow)openDemo(shown)});
 flow.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){hover=true;clearTimeout(atimer)}});
 flow.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){hover=false;schedule()}});
 flow.addEventListener('focusin',()=>{focus=true;clearTimeout(atimer)});
@@ -340,7 +344,7 @@ flow.addEventListener('focusout',e=>{if(!flow.contains(e.relatedTarget)){focus=f
 flow.addEventListener('pointerdown',e=>{if(e.target.closest('.nav'))return;tw=null;clearTimeout(atimer);drag={x:e.clientX,p:pos,w:wins[0].offsetWidth};kick()});
 addEventListener('pointermove',e=>{if(drag){pos=drag.p-(e.clientX-drag.x)/(drag.w*.45);kick()}});
 addEventListener('pointerup',e=>{if(!drag)return;holdUntil=performance.now()+PAUSE;cap.setAttribute('aria-live','polite');const moved=Math.abs(e.clientX-drag.x)>8;drag=null;let b=Math.round(pos);
- if(!moved){const w=e.target.closest('.win');if(w){const d=dist(wins.indexOf(w));if(Math.abs(d)>.5)b=pos+d}}tween(b)});
+ if(!moved){const w=e.target.closest('.win');if(w){const d=dist(wins.indexOf(w));if(Math.abs(d)>.5)b=pos+d;else if(!tw){openDemo(wins.indexOf(w));return}}}tween(b)});
 document.addEventListener('visibilitychange',schedule);
 new IntersectionObserver(es=>es.forEach(en=>{onScreen=en.isIntersecting;schedule()})).observe(flow);
 new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting&&!near){near=true;load()}}),{rootMargin:'100% 0px'}).observe(flow);
