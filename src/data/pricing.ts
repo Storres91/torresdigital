@@ -29,8 +29,8 @@ export const included: { title: L; body: L }[] = [
 ];
 
 export const steps: { title: L; body: L }[] = [
-  { title: { es: 'Hablamos', en: 'We talk' }, body: { es: 'Me escribe por WhatsApp o paso por el negocio. Le muestro un ejemplo de su mismo tipo de negocio.', en: 'On WhatsApp or in person. I show a demo for the same kind of business.' } },
-  { title: { es: 'Me manda la información', en: 'Intake' }, body: { es: 'Unas pocas preguntas: precios, horario, dirección, fotos. Y el 50%.', en: 'A short questionnaire: prices, hours, address, photos. Plus the 50% deposit.' } },
-  { title: { es: 'Reviso con usted', en: 'Review' }, body: { es: 'Le muestro la página en mi celular y ajustamos lo que no le guste.', en: 'I show the page on my phone and we adjust.' } },
-  { title: { es: 'Queda publicada', en: 'Live' }, body: { es: 'Paga el resto, publico la página, conecto Google Maps y le entrego el QR.', en: 'Balance paid, page published, Google profile linked, QR delivered.' } },
+  { title: { es: 'Hablamos', en: 'We talk' }, body: { es: 'Nos escribe por WhatsApp o pasamos por el negocio. Le mostramos un ejemplo de su mismo tipo de negocio.', en: 'On WhatsApp or in person. I show a demo for the same kind of business.' } },
+  { title: { es: 'Nos manda la información', en: 'Intake' }, body: { es: 'Unas pocas preguntas: precios, horario, dirección, fotos. Y el 50%.', en: 'A short questionnaire: prices, hours, address, photos. Plus the 50% deposit.' } },
+  { title: { es: 'Revisamos con usted', en: 'Review' }, body: { es: 'Le mostramos la página en el celular y ajustamos lo que no le guste.', en: 'I show the page on my phone and we adjust.' } },
+  { title: { es: 'Queda publicada', en: 'Live' }, body: { es: 'Paga el resto, publicamos la página, conectamos Google Maps y le entregamos el QR.', en: 'Balance paid, page published, Google profile linked, QR delivered.' } },
 ];

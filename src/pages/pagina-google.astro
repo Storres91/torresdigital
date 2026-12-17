@@ -13,21 +13,24 @@ import { site, whatsappLink, formatPhone } from '../data/site.ts';
 
 const lang = 'es' as const;
 const wa = whatsappLink();
+// Distinct prefill so the chat itself shows the visit came from this page.
+const waProduct = site.whatsapp ? `https://wa.me/${site.whatsapp}?text=${encodeURIComponent('Hola, vi Página + Google y quiero más información.')}` : null;
 ---
 <Base lang={lang} title="Página + Google · Torres Digital" path="/pagina-google/">
   <main class="flyer">
-    <section class="top wrap">
+    <section class="top"><div class="wrap topin">
       <div>
-        <a class="mark" href="/">Torres <b>Digital</b> · Medellín</a>
+        <a class="mark" href="/">Torres Digital · Medellín</a>
         <h1>Su negocio en Google Maps y con página propia, por un solo pago</h1>
         <p class="lede">Los clientes ven sus precios y el horario, y le piden o reservan directo por WhatsApp. Lista en 48 horas.</p>
         <p class="price"><strong>$490.000</strong> <span>50% para empezar, 50% al entregar</span></p>
+        {waProduct && <a class="bigcta" href={waProduct}>Escribir por WhatsApp <b aria-hidden="true"><WhatsAppIcon /></b></a>}
       </div>
       <figure>
         <img src={demoImage('barberia', 'phone')} alt="Ejemplo: página de una barbería en el celular" width="360" height="779" />
         <figcaption>Ejemplo con un negocio ficticio</figcaption>
       </figure>
-    </section>
+    </div></section>
 
     <section class="wrap cols">
       <div>
@@ -47,11 +50,11 @@ const wa = whatsappLink();
 
     <section class="contact">
       <div class="wrap">
-        <div><strong>{site.name}</strong><br />Desarrollador web · {site.city}</div>
+        <div><strong>{site.brand}</strong><br />{site.city}</div>
         <div class="ways">
           <span>
             <WhatsAppIcon />
-            {wa ? <a href={wa}>{formatPhone(site.whatsapp)}</a> : <span class="blank" aria-label="número pendiente"></span>}
+            {waProduct ? <a href={waProduct}>{formatPhone(site.whatsapp)}</a> : <span class="blank" aria-label="número pendiente"></span>}
           </span>
           {site.email && <a href={`mailto:${site.email}`}>{site.email}</a>}
           <a href="/">torresdigital.co</a>
@@ -62,49 +65,61 @@ const wa = whatsappLink();
 </Base>
 
 <style>
-  .flyer { padding-top: clamp(24px, 4vw, 48px); }
-  .mark { font-family: var(--serif); text-decoration: none; font-size: 17px; }
-  .mark b { color: var(--acc); font-weight: 400; }
-  .top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 260px); gap: var(--gap); align-items: center; padding-bottom: 36px; border-bottom: 1px solid var(--rule); }
-  h1 { font-size: clamp(36px, 5.4vw, 60px); margin: 22px 0 18px; max-width: 18ch; }
-  .lede { font-size: 19px; line-height: 1.45; max-width: 40ch; }
+  .flyer { padding-top: 0; }
+  .top { background: var(--co); color: #fff; padding: clamp(24px, 4vw, 48px) 0 clamp(36px, 5vw, 56px); position: relative; isolation: isolate; overflow: hidden; }
+  .top::before { content: ''; position: absolute; inset: 0; z-index: -1; background: radial-gradient(60% 60% at 30% 30%, #4d63ff 0%, transparent 70%), radial-gradient(40% 50% at 90% 100%, #0d22b8 0%, transparent 70%); }
+  .topin { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 260px); gap: var(--gap); align-items: center; }
+  .mark { font: 800 17px/1 var(--serif); font-variation-settings: 'wdth' 112; text-decoration: none; color: #fff; }
+  .mark:hover { color: #fff; opacity: .85; }
+  h1 { font-size: clamp(36px, 5.4vw, 60px); margin: 22px 0 18px; max-width: 18ch; color: #fff; }
+  .lede { font-size: 19px; line-height: 1.45; max-width: 40ch; color: rgb(255 255 255 / .9); }
   .price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; margin: 22px 0 0; }
-  .price strong { font-family: var(--serif); font-weight: 400; font-size: clamp(40px, 5vw, 56px); color: var(--acc); line-height: 1; }
-  .price span { color: var(--mute); }
+  .price strong { font: 900 clamp(40px, 5vw, 56px)/1 var(--serif); font-variation-settings: 'wdth' 118; letter-spacing: -0.02em; color: #fff; }
+  .price span { color: rgb(255 255 255 / .85); }
+  .bigcta { display: inline-flex; align-items: center; gap: 12px; margin-top: 24px; background: #fff; color: #0e1220; text-decoration: none; font-weight: 600; font-size: 18px; border-radius: 99px; padding: 8px 8px 8px 24px; }
+  .bigcta:hover { background: #e8ecff; color: #0e1220; }
+  .bigcta b { width: 44px; height: 44px; border-radius: 50%; background: #25d366; color: #fff; display: grid; place-items: center; }
+  .bigcta :global(svg) { width: 22px; height: 22px; }
   figure { margin: 0; }
-  figure img { display: block; width: 100%; height: auto; border: 8px solid var(--ink); border-radius: 22px; }
-  figcaption { font-size: 13px; color: var(--mute); margin-top: 8px; text-align: center; }
-  .cols { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--gap); padding-block: 36px; }
+  figure img { display: block; width: 100%; height: auto; border: 8px solid #0e1220; border-radius: 26px; box-shadow: 0 30px 60px -20px rgba(5, 10, 60, .55); }
+  figcaption { font-size: 13px; color: rgb(255 255 255 / .8); margin-top: 10px; text-align: center; }
+  .cols { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--gap); padding-block: clamp(36px, 5vw, 64px); }
   h2 { font-size: 26px; margin: 0 0 12px; }
-  h2:not(:first-child) { margin-top: 28px; }
-  .list { margin: 0; padding-left: 1.3em; }
+  h2:not(:first-child) { margin-top: 32px; }
+  .list { margin: 0; padding-left: 1.4em; }
   .list li { padding: 6px 0; }
-  .list li::marker { color: var(--acc); font-family: var(--serif); }
-  .contact { background: var(--ink); color: var(--bg); padding: 28px 0; }
+  .list li::marker { color: var(--acc); font-family: var(--serif); font-weight: 800; }
+  .contact { background: #0e1220; color: #c9cde0; padding: 28px 0; }
   .contact .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; }
-  .contact strong { font-family: var(--serif); font-weight: 400; font-size: 26px; }
+  .contact strong { font: 800 24px/1.1 var(--serif); font-variation-settings: 'wdth' 112; color: #fff; }
   .ways { display: flex; flex-wrap: wrap; gap: 10px 28px; align-items: center; font-size: 17px; }
   .ways > span { display: inline-flex; align-items: center; gap: 8px; }
   .ways :global(svg) { width: 20px; height: 20px; }
-  .ways a:hover { color: inherit; opacity: 0.8; }
+  .ways a { text-decoration: none; }
+  .ways a:hover { color: #fff; }
   .blank { display: inline-block; width: 170px; border-bottom: 2px solid currentColor; height: 1.2em; }
   @media (max-width: 760px) {
-    .top, .cols { grid-template-columns: minmax(0, 1fr); }
+    .topin, .cols { grid-template-columns: minmax(0, 1fr); }
     figure { max-width: 220px; }
+    .bigcta { width: 100%; justify-content: space-between; }
   }
   @media print {
     @page { margin: 12mm; }
     :global(html) { font-size: 13px; }
     .flyer { padding-top: 0; zoom: 0.78; }
+    .top { background: none; color: #000; padding: 0 0 14px; border-bottom: 2px solid #000; }
+    .top::before, .bigcta { display: none; }
+    .mark, h1, .lede, .price strong, .price span, figcaption { color: #000; }
     h1 { font-size: 40px; margin: 12px 0; }
     .list li { padding: 3px 0; }
-    .top { grid-template-columns: minmax(0, 1fr) 140px; padding-bottom: 14px; }
+    .topin { grid-template-columns: minmax(0, 1fr) 140px; }
     .lede { font-size: 15px; }
     .cols { padding-block: 18px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; }
     figure { max-width: none; }
+    figure img { box-shadow: none; }
     h2 { font-size: 20px; }
-    .contact { padding: 12px 0; }
+    .contact { padding: 12px 0; background: none; color: #000; border-top: 2px solid #000; }
+    .contact strong { color: #000; }
     .contact .wrap { flex-wrap: nowrap; }
-    .contact { background: none; color: #000; border-top: 2px solid #000; }
   }
 </style>
