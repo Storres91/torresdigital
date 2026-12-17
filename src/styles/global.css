@@ -1,23 +1,22 @@
-/* Self-hosted fonts, Latin subset only (Spanish + English). */
-@import '@fontsource/libre-caslon-text/latin-400.css';
-@import '@fontsource/inter/latin-400.css';
-@import '@fontsource/inter/latin-500.css';
-@import '@fontsource/inter/latin-600.css';
-@import '@fontsource/jetbrains-mono/latin-400.css';
-@import '@fontsource/jetbrains-mono/latin-500.css';
+/* Self-hosted fonts: the same two families as the homepage (Archivo for headings, Instrument Sans for text). */
+@import '@fontsource-variable/archivo/wdth.css';
+@import '@fontsource/instrument-sans/400.css';
+@import '@fontsource/instrument-sans/500.css';
+@import '@fontsource/instrument-sans/600.css';
 
 :root {
   color-scheme: light dark;
-  --bg: light-dark(#ffffff, #0d1416);
-  --ink: light-dark(#14161a, #e4eaea);
-  --mute: light-dark(#5b6066, #97a3a5);
-  --rule: light-dark(#d9dcdf, #26343a);
-  --tint: light-dark(#eef4f4, #132024);
-  --acc: light-dark(#0b5d63, #6cc1c3);
-  --on: light-dark(#ffffff, #0d1416);
-  --serif: 'Libre Caslon Text', Charter, 'Iowan Old Style', Georgia, serif;
-  --sans: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --mono: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+  --bg: light-dark(#ffffff, #0f1324);
+  --ink: light-dark(#0e1220, #eef0fa);
+  --mute: light-dark(#4a5070, #a8aecb);
+  --rule: light-dark(#e2e5f0, #262c48);
+  --tint: light-dark(#f3f5fb, #171c33);
+  --acc: light-dark(#1f3bff, #8fa0ff);
+  --co: #1f3bff;
+  --on: light-dark(#ffffff, #0f1324);
+  --serif: 'Archivo Variable', Archivo, system-ui, sans-serif;
+  --sans: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --mono: ui-monospace, Menlo, Consolas, monospace;
   --gap: clamp(28px, 5vw, 72px);
 }
 :root[data-theme='light'] { color-scheme: light; }
@@ -33,7 +32,7 @@ body {
 a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 a:hover { color: var(--acc); }
 :focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; }
-h1, h2, h3 { font-family: var(--serif); font-weight: 400; line-height: 1.05; margin: 0; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 800; font-variation-settings: 'wdth' 112; letter-spacing: -0.02em; line-height: 1.05; margin: 0; }
 h2 { font-size: clamp(32px, 4.2vw, 48px); max-width: 16ch; }
 p { margin: 0 0 1em; max-width: 62ch; }
 button { font: inherit; color: inherit; cursor: pointer; }
