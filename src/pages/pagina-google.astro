@@ -24,7 +24,7 @@ const waProduct = site.whatsapp ? `https://wa.me/${site.whatsapp}?text=${encodeU
         <h1>Su negocio en Google Maps y con página propia, por un solo pago</h1>
         <p class="lede">Los clientes ven sus precios y el horario, y le piden o reservan directo por WhatsApp. Lista en 48 horas.</p>
         <p class="price"><strong>$490.000</strong> <span>50% para empezar, 50% al entregar</span></p>
-        {waProduct && <a class="bigcta" href={waProduct}>Escribir por WhatsApp <b aria-hidden="true"><WhatsAppIcon /></b></a>}
+        {waProduct && <a class="bigcta" data-umami-event="pagina-google-cta" href={waProduct}>Escribir por WhatsApp <b aria-hidden="true"><WhatsAppIcon /></b></a>}
       </div>
       <figure>
         <img src={demoImage('barberia', 'phone')} alt="Ejemplo: página de una barbería en el celular" width="360" height="779" />
