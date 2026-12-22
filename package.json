@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Portfolio for torresdigital.co (Santiago Torres)",
+  "description": "Site of Torres Digital (torresdigital.co)",
   "scripts": {
     "setup": "node tools/setup.mjs",
     "dev": "astro dev",

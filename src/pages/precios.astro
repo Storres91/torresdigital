@@ -1,0 +1,234 @@
+---
+/** /precios/: tick what you need and the receipt adds up. The total goes to WhatsApp line by line. */
+import Site from '../layouts/Site.astro';
+import PageTop from '../components/PageTop.astro';
+import EndCta from '../components/EndCta.astro';
+import WhatsAppIcon from '../components/WhatsAppIcon.astro';
+import { PRICE, formatCOP, quote, quoteText } from '../data/pricing.ts';
+import { waLink } from '../data/site.ts';
+
+const start = quote({ pagina: true, google: true, whatsapp: false, secciones: 0, dominio: false, mantenimiento: false });
+const options = [
+  { id: 'pagina', name: 'Página web', price: formatCOP(PRICE.pagina), text: 'Tus precios o tu menú, el horario y un botón para pedir o reservar por WhatsApp.', on: true },
+  { id: 'google', name: 'Perfil de Google Maps', price: formatCOP(PRICE.google), text: 'Creado o corregido, con fotos, horario y servicios. Trae un QR para que te dejen reseñas.', on: true },
+  { id: 'whatsapp', name: 'WhatsApp Business', price: formatCOP(PRICE.whatsapp), text: 'Perfil del negocio, saludo, mensaje de ausencia y respuestas rápidas. Gratis si llevas página y Google.' },
+  { id: 'secciones', name: 'Secciones extra', price: `${formatCOP(PRICE.seccion)} cada una`, text: 'Algo que no cabe en la página base, o la página en otro idioma.', step: true },
+  { id: 'dominio', name: 'Dominio propio', price: formatCOP(PRICE.dominio), text: 'Tu nombre .com o .co. Sin esto, la página queda en tunegocio.torresdigital.co.' },
+  { id: 'mantenimiento', name: 'Mantenimiento', price: `${formatCOP(PRICE.mantenimiento)} al mes`, text: 'Hasta 4 cambios de precios o menú al mes. Lo cancelas con un mensaje.' },
+] as { id: string; name: string; price: string; text: string; on?: boolean; step?: boolean }[];
+---
+<Site
+  title="Precios de páginas, Google Maps y software | Torres Digital"
+  description="Página web con pedidos o citas por WhatsApp y perfil de Google Maps por 490.000 COP. Marca lo que necesitas y mira el total antes de escribirnos."
+  path="/precios/"
+  og="/og/precios.jpg"
+  ogAlt="Recibo de Torres Digital: Página + Google, 490.000 pesos"
+  wa="Hola, vi los precios en torresdigital.co y tengo una pregunta."
+>
+  <PageTop
+    title="Arma tu cuenta"
+    lead="Marca lo que tu negocio necesita y mira el total. Pagas la mitad para empezar y la otra mitad cuando la veas funcionando."
+    wa="Hola, vi los precios en torresdigital.co y tengo una pregunta."
+    tail="var(--slot)"
+  />
+  <main>
+    <section class="wrap calc" aria-label="Calculadora de precios">
+      <form id="calc" class="opts">
+        {options.map((o) => (
+          <div class="opt">
+            {o.step
+              ? <span class="num" role="group" aria-label={o.name}>
+                  <button type="button" data-d="-1" aria-label="Quitar una sección">−</button><output id="secciones" aria-live="polite">0</output><button type="button" data-d="1" aria-label="Agregar una sección">+</button>
+                </span>
+              : <input type="checkbox" id={o.id} name={o.id} checked={o.on} />}
+            <label for={o.step ? undefined : o.id}><b>{o.name}</b><span class="pr">{o.price}</span><small>{o.text}</small></label>
+          </div>
+        ))}
+      </form>
+
+      <div class="side">
+        <div class="slot" aria-hidden="true"></div>
+        <div class="paper" id="paper">
+          <p class="hd">TORRES DIGITAL<br /><span>Medellín · pesos colombianos</span></p>
+          <div id="lines" role="status">
+            {start.lines.map((l) => <p class="ln"><span>{l.name}</span><i></i><span>{formatCOP(l.amount)}</span></p>)}
+          </div>
+          <p class="tt"><span>Total</span><strong id="total">{formatCOP(start.total)}</strong></p>
+          <p class="ln sm"><span>Para empezar</span><i></i><span id="half">{formatCOP(start.half)}</span></p>
+          <p class="ln sm"><span>Al entregar</span><i></i><span id="half2">{formatCOP(start.half)}</span></p>
+          <p class="ln sm" id="month" hidden><span>Cada mes, si quieres</span><i></i><span>{formatCOP(PRICE.mantenimiento)}</span></p>
+          <p class="ft">Pago por Nequi, Bre-B o Bancolombia</p>
+        </div>
+        <a class="bigcta solid" id="send" data-umami-event="precios-enviar-cuenta" href={waLink(quoteText(start))}>Enviar esta cuenta <b aria-hidden="true"><WhatsAppIcon /></b></a>
+        <p class="founder" id="founder">Los primeros 3 negocios pagan {formatCOP(PRICE.fundador)} por página y Google, a cambio de mostrar su página como ejemplo. <a class="more" href={waLink('Hola, ¿todavía hay cupo con el precio fundador de Página + Google?')} data-umami-event="precios-fundador">Pregunta si queda cupo</a></p>
+      </div>
+    </section>
+
+    <a class="mini" id="mini" href="#paper" hidden><span>Total</span><strong>{formatCOP(start.total)}</strong><span class="go">Ver recibo</span></a>
+
+    <section class="sec">
+      <div class="wrap split">
+        <div><h2>Lo que se cotiza aparte</h2><p class="lead">Un asistente o un programa a medida no tiene precio de lista, porque depende de lo que haga falta conectar.</p></div>
+        <div class="text">
+          <p><a class="more" href="/asistente-whatsapp/">Asistente de WhatsApp</a>, <a class="more" href="/cobros/">cobros automáticos</a> y <a class="more" href="/software-a-medida/">software a medida</a> se cobran por proyecto. Nos cuentas el problema por WhatsApp y te mandamos una propuesta escrita: qué hace, qué no hace, cuánto vale y cuándo queda.</p>
+          <p>Si te sirve, se paga igual que la página: la mitad para empezar y la mitad al entregar. Si una app que ya existe te resuelve, te lo decimos y no te cobramos por eso.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec">
+      <div class="wrap split">
+        <div><h2>Antes de pagar</h2></div>
+        <div class="faq">
+          <details><summary>¿Hay que pagar mensualidad?</summary><p>No es obligatoria. La página queda publicada con el pago único. El mantenimiento es para quien quiere que nosotros le cambiemos precios o menú, y se cancela cuando quieras.</p></details>
+          <details><summary>¿Y si no me gusta cómo queda?</summary><p>Antes de publicarla te la mostramos en el celular y ajustamos. La segunda mitad se paga cuando la veas funcionando, y tienes una ronda de cambios en los 7 días siguientes.</p></details>
+          <details><summary>¿Cuánto se demora?</summary><p>Depende de qué tan rápido nos lleguen los precios, el horario y las fotos. Con eso en la mano te damos una fecha por escrito.</p></details>
+          <details><summary>¿Qué no incluye Página + Google?</summary><p>Tiendas con pago por tarjeta, inventarios ni manejo de redes sociales. Tampoco prometemos un número de clientes ni un puesto en Google; desconfía de quien lo haga.</p></details>
+          <details><summary>¿De quién queda la página?</summary><p>Tuya, cuando terminas de pagar. Los textos, las fotos, el dominio y el perfil de Google quedan a tu nombre.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <EndCta title="¿Una duda con el precio?" text="Escríbela tal cual. Te contesta una persona." wa="Hola, vi los precios en torresdigital.co y tengo una pregunta: " />
+  </main>
+</Site>
+
+<script>
+  import { quote, quoteText, formatCOP } from '../data/pricing.ts';
+  import { waLink } from '../data/site.ts';
+
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const form = $<HTMLFormElement>('calc');
+  const count = $<HTMLOutputElement>('secciones');
+  const paper = $('paper');
+  const mini = $('mini');
+  let sections = 0;
+  let seen = new Set<string>();
+  const on = (id: string) => $<HTMLInputElement>(id).checked;
+
+  function row(name: string, amount: string, note: string | undefined, fresh: boolean) {
+    const p = document.createElement('p');
+    p.className = 'ln' + (fresh ? ' new' : '');
+    const a = document.createElement('span');
+    const dots = document.createElement('i');
+    const b = document.createElement('span');
+    a.textContent = name;
+    b.textContent = amount;
+    p.append(a, dots, b);
+    if (note) {
+      const s = document.createElement('small');
+      s.textContent = note;
+      p.append(s);
+    }
+    return p;
+  }
+
+  function print(first = false) {
+    const q = quote({ pagina: on('pagina'), google: on('google'), whatsapp: on('whatsapp'), secciones: sections, dominio: on('dominio'), mantenimiento: on('mantenimiento') });
+    const names = new Set(q.lines.map((l) => l.name));
+    $('lines').replaceChildren(
+      ...(q.lines.length
+        ? q.lines.map((l) => row(l.name, l.amount === 0 ? 'incluido' : formatCOP(l.amount), l.note, !first && !seen.has(l.name)))
+        : [row('Marca algo de la lista', '', undefined, false)]),
+    );
+    seen = names;
+    $('total').textContent = mini.querySelector('strong')!.textContent = formatCOP(q.total);
+    $('half').textContent = $('half2').textContent = formatCOP(q.half);
+    $('month').hidden = !q.monthly;
+    $('founder').hidden = !(on('pagina') && on('google'));
+    $<HTMLAnchorElement>('send').href = waLink(quoteText(q));
+    if (!first) {
+      // On a phone the floating button can sit on top of "Enviar esta cuenta", so it sends the same thing.
+      document.querySelector<HTMLAnchorElement>('.bubble')!.href = waLink(quoteText(q));
+      paper.classList.remove('jog');
+      void paper.offsetWidth;
+      paper.classList.add('jog');
+    }
+  }
+
+  form.addEventListener('change', () => print());
+  form.addEventListener('submit', (e) => e.preventDefault());
+  form.querySelectorAll<HTMLButtonElement>('[data-d]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const next = Math.min(5, Math.max(0, sections + Number(b.dataset.d)));
+      if (next === sections) return;
+      sections = next;
+      count.textContent = String(sections);
+      print();
+    }),
+  );
+  // Phones: the running total stays at the bottom while the list is on screen and the receipt isn't.
+  const inView = { calc: false, paper: false };
+  const watch = new IntersectionObserver((es) => {
+    es.forEach((e) => (inView[e.target === paper ? 'paper' : 'calc'] = e.isIntersecting));
+    mini.hidden = !inView.calc || inView.paper;
+  }, { rootMargin: '0px 0px -80px' });
+  watch.observe(form);
+  watch.observe(paper);
+  print(true); // the browser may restore ticks after going back
+</script>
+
+<style>
+  :global(:root) { --slot: clamp(120px, 13vw, 190px); }
+  @media (max-width: 960px) { :global(:root) { --slot: 48px; } }
+  .calc { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(28px, 5vw, 80px); align-items: start; padding-block: 0 clamp(64px, 8vw, 104px); }
+  .opts { padding-top: clamp(28px, 4vw, 48px); }
+  .opt { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 18px; align-items: start; border-bottom: 1px solid var(--line); }
+  .opt label { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 20px; padding: 20px 0; cursor: pointer; }
+  .opt:has(.num) label { cursor: default; }
+  .opt b { font: 700 21px/1.25 var(--display); font-variation-settings: 'wdth' 112; }
+  .pr { font-weight: 600; white-space: nowrap; }
+  .opt small { grid-column: 1 / -1; font-size: 15px; color: var(--mut); max-width: 52ch; }
+  input[type='checkbox'] { appearance: none; margin: 18px 0 0; width: 32px; height: 32px; border-radius: 10px; border: 2px solid light-dark(#aab1cc, #59628a); background: var(--bg); cursor: pointer; display: grid; place-items: center; transition: background .15s, border-color .15s; }
+  input[type='checkbox']::after { content: ''; width: 15px; height: 8px; border: solid #fff; border-width: 0 0 3px 3px; rotate: -45deg; translate: 0 -2px; scale: 0; transition: scale .2s cubic-bezier(.34, 1.56, .64, 1); }
+  input[type='checkbox']:checked { background: var(--co); border-color: var(--co); }
+  input[type='checkbox']:checked::after { scale: 1; }
+  .opt:hover input { border-color: var(--link); }
+  .num { grid-column: 2; grid-row: 2; display: inline-flex; align-items: center; margin: -6px 0 18px; width: max-content; border: 2px solid light-dark(#aab1cc, #59628a); border-radius: 99px; }
+  .num button { width: 44px; height: 40px; border: 0; background: none; font-size: 20px; line-height: 1; border-radius: 99px; }
+  .num button:hover { color: var(--link); }
+  .num output { min-width: 24px; text-align: center; font-weight: 600; }
+  .opt:has(.num) label { grid-column: 2; grid-row: 1; padding-bottom: 14px; }
+  .opt:has(.num) { grid-template-columns: 32px minmax(0, 1fr); }
+
+  /* The receipt comes out of a slot cut into the cobalt header. */
+  .side { position: sticky; top: 24px; margin-top: calc(var(--slot) * -.62); z-index: 2; }
+  .slot { height: 16px; border-radius: 99px; background: #0a1550; box-shadow: inset 0 3px 6px rgb(0 0 0 / .6), 0 1px 0 rgb(255 255 255 / .25); }
+  .paper { position: relative; margin: -8px 18px 0; padding: 26px clamp(16px, 2.4vw, 28px) 20px; background: #fff; color: #14182a; font: 14px/1.5 var(--mono); box-shadow: 0 30px 50px -26px rgb(10 20 80 / .55), inset 0 14px 14px -14px rgb(10 20 80 / .5); }
+  .paper::after { content: ''; position: absolute; left: 0; right: 0; bottom: -9px; height: 10px; background: radial-gradient(circle at 8px 10px, transparent 6px, #fff 6.5px) 0 0 / 16px 10px repeat-x; }
+  .paper p { margin: 0; }
+  .hd { text-align: center; font-weight: 600; padding-bottom: 14px !important; border-bottom: 1px dashed #9aa1b8; margin-bottom: 12px !important; }
+  .hd span { font-weight: 400; color: #5a6078; }
+  .paper :global(.ln) { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; padding: 3px 0; }
+  .paper :global(.ln i) { flex: 1 1 12px; border-bottom: 1px dotted #9aa1b8; margin: 0 6px; translate: 0 -3px; }
+  .paper :global(.ln small) { flex-basis: 100%; color: #5a6078; font-size: 12.5px; }
+  .paper :global(.ln[hidden]) { display: none; }
+  .tt { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; border-top: 1px dashed #9aa1b8; margin-top: 12px !important; padding: 12px 0 8px; }
+  .tt strong { font: 900 clamp(34px, 3.6vw, 46px)/1 var(--display); font-variation-settings: 'wdth' 112; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  .sm { color: #434a63; }
+  .ft { text-align: center; color: #5a6078; font-size: 12.5px; border-top: 1px dashed #9aa1b8; padding-top: 12px !important; margin-top: 12px !important; }
+  .side .bigcta { width: calc(100% - 36px); margin: 30px 18px 0; }
+  .founder { margin: 20px 18px 0; font-size: 15px; color: var(--mut); }
+  .mini { display: none; position: fixed; z-index: 390; left: 16px; right: 88px; bottom: max(18px, env(safe-area-inset-bottom)); height: 56px; align-items: center; gap: 10px; padding: 0 20px; border-radius: 99px; background: var(--night); color: #fff; text-decoration: none; box-shadow: 0 14px 30px -10px rgb(5 20 40 / .6), 0 0 0 1px rgb(255 255 255 / .16); font-size: 14px; }
+  .mini strong { font: 800 20px/1 var(--display); font-variation-settings: 'wdth' 108; }
+  .mini .go { margin-left: auto; font-weight: 600; color: #b9c4ff; white-space: nowrap; }
+  .text p { margin: 0 0 1em; font-size: 18px; line-height: 1.55; max-width: 58ch; }
+  @media (prefers-reduced-motion: no-preference) {
+    .paper { animation: feed .9s .15s var(--out) both; transform-origin: top; }
+    .paper.jog { animation: jog .28s var(--out); }
+    .paper :global(.ln.new) { animation: ink .5s both; }
+    @keyframes feed { from { clip-path: inset(0 -40px 100% -40px); transform: translateY(-24px); } to { clip-path: inset(0 -40px -60px -40px); } }
+    @keyframes jog { from { transform: translateY(-7px); } }
+    @keyframes ink { from { background: #ffef9e; } }
+  }
+  @media (max-width: 960px) {
+    .calc { grid-template-columns: minmax(0, 1fr); }
+    .side { position: static; margin-top: 0; }
+    .slot { box-shadow: inset 0 3px 6px rgb(0 0 0 / .6); }
+    .mini:not([hidden]) { display: flex; }
+    .paper { margin-inline: 12px; }
+    .side .bigcta { width: calc(100% - 24px); margin-inline: 12px; }
+    .founder { margin-inline: 12px; }
+  }
+  @media (max-width: 480px) { .opt label { grid-template-columns: minmax(0, 1fr); } .opt small { grid-row: 3; } }
+</style>

@@ -1,30 +1,30 @@
-import type { L } from '../i18n/types.ts';
-
 export interface Demo {
-  /** Matches public/demos/<id>-desktop.webp and <id>-phone.webp */
+  /** Matches public/demos/<id>-desktop.webp, <id>-phone.webp and the live copy's path. */
   id: string;
-  label: L;
+  /** Kind of business, as the owner would say it. */
+  trade: string;
+  tradeEn: string;
   /** Fictional business name shown in the demo. */
   name: string;
   /** What the customer does on the page. */
-  mode: L;
+  does: string;
+  doesEn: string;
 }
 
-const book: L = { es: 'reserva de citas', en: 'appointment booking' };
-const cart: L = { es: 'pedido con total', en: 'order cart' };
-
 export const demos: Demo[] = [
-  { id: 'barberia', label: { es: 'Barbería', en: 'Barber' }, name: 'Barbería La Navaja 80', mode: { es: 'reserva de turnos', en: 'appointment booking' } },
-  { id: 'almuerzos', label: { es: 'Almuerzos', en: 'Lunch spot' }, name: 'El Fogón de la 80', mode: cart },
-  { id: 'veterinaria', label: { es: 'Veterinaria', en: 'Vet' }, name: 'Veterinaria Bigotes', mode: book },
-  { id: 'panaderia', label: { es: 'Panadería', en: 'Bakery' }, name: 'La Espiga de Calasanz', mode: cart },
-  { id: 'taller', label: { es: 'Taller', en: 'Mechanic' }, name: 'Taller Mecánico Los Colores', mode: { es: 'preguntar por servicio', en: 'ask per service' } },
-  { id: 'unas', label: { es: 'Uñas', en: 'Nails' }, name: 'Estudio de Uñas Coral', mode: book },
-  { id: 'odontologia', label: { es: 'Odontología', en: 'Dentist' }, name: 'Consultorio Dental Sonría', mode: book },
-  { id: 'gimnasio', label: { es: 'Gimnasio', en: 'Gym' }, name: 'Gimnasio Fuerza 80', mode: { es: 'reserva de clases', en: 'class booking' } },
+  { id: 'barberia', trade: 'Barbería', tradeEn: 'Barber', name: 'Barbería La Navaja 80', does: 'El cliente elige servicio y hora, y llega el turno por WhatsApp.', doesEn: 'appointment booking' },
+  { id: 'almuerzos', trade: 'Almuerzos', tradeEn: 'Lunch spot', name: 'El Fogón de la 80', does: 'Menú del día con pedido y total listo para enviar.', doesEn: 'order with total' },
+  { id: 'veterinaria', trade: 'Veterinaria', tradeEn: 'Vet', name: 'Veterinaria Bigotes', does: 'Reserva de citas y servicios, abierto o cerrado en vivo.', doesEn: 'appointment booking' },
+  { id: 'panaderia', trade: 'Panadería', tradeEn: 'Bakery', name: 'La Espiga de Calasanz', does: 'Pedidos con carrito para recoger o domicilio.', doesEn: 'order with total' },
+  { id: 'taller', trade: 'Taller', tradeEn: 'Mechanic', name: 'Taller Mecánico Los Colores', does: 'Cada servicio con su botón para preguntar precio.', doesEn: 'ask per service' },
+  { id: 'unas', trade: 'Uñas', tradeEn: 'Nails', name: 'Estudio de Uñas Coral', does: 'Reserva de citas por servicio y duración.', doesEn: 'appointment booking' },
+  { id: 'odontologia', trade: 'Odontología', tradeEn: 'Dentist', name: 'Consultorio Dental Sonría', does: 'Citas, tratamientos y ubicación clara.', doesEn: 'appointment booking' },
+  { id: 'gimnasio', trade: 'Gimnasio', tradeEn: 'Gym', name: 'Gimnasio Fuerza 80', does: 'Reserva de clases y planes.', doesEn: 'class booking' },
 ];
 
 export const demoImage = (id: string, kind: 'desktop' | 'phone'): string => `/demos/${id}-${kind}.webp`;
+/** Screenshot sizes in pixels, for the width/height attributes. */
+export const shot = { desktop: [1280, 800], phone: [540, 1169] } as const;
 
 /** Public copies of the demos (repo Storres91/demos on GitHub Pages). */
 export const demoLive = (id: string): string => `https://ejemplos.torresdigital.co/${id}/`;

@@ -1,0 +1,96 @@
+---
+/**
+ * Top menu, placed inside the cobalt header of each page.
+ * Desktop: links with a services list that opens on hover or focus. Phone: one "Menú" button that opens a sheet (native popover, no script).
+ */
+import WhatsAppIcon from './WhatsAppIcon.astro';
+import { mainLinks, services } from '../data/pages.ts';
+import { waLink } from '../data/site.ts';
+
+interface Props { wa?: string }
+const { wa } = Astro.props;
+const here = Astro.url.pathname.replace(/\/?$/, '/');
+const current = (href: string) => (href === here ? 'page' : undefined);
+const [ejemplos, ...rest] = mainLinks;
+---
+<nav class="top" aria-label="Principal">
+  <a class="logo" href="/">Torres Digital</a>
+  <div class="links">
+    <a href={ejemplos!.href} aria-current={current(ejemplos!.href)}>{ejemplos!.label}</a>
+    <div class="drop">
+      <a class:list={['dl', { on: services.some((s) => s.href === here) }]} href="/#servicios">Servicios <svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m2.5 4.5 3.5 3.5 3.5-3.5"/></svg></a>
+      <ul>
+        {services.map((s) => <li><a href={s.href} aria-current={current(s.href)}><b>{s.label}</b><small>{s.note}</small></a></li>)}
+      </ul>
+    </div>
+    {rest.map((l) => <a href={l.href} aria-current={current(l.href)}>{l.label}</a>)}
+  </div>
+  <a class="navcta" data-umami-event="whatsapp-nav" href={waLink(wa)}><WhatsAppIcon /> Escribir por WhatsApp</a>
+  <button class="burger" type="button" popovertarget="menu"><i aria-hidden="true"></i>Menú</button>
+</nav>
+<div class="sheet on-blue" id="menu" popover>
+  <div class="sh">
+    <a class="logo" href="/">Torres Digital</a>
+    <button class="burger" type="button" popovertarget="menu" popovertargetaction="hide">Cerrar</button>
+  </div>
+  <ul class="big">
+    <li><a href="/" aria-current={current('/')}>Inicio</a></li>
+    <li><a href="/ejemplos/" aria-current={current('/ejemplos/')}>Ejemplos</a></li>
+    <li><a href="/precios/" aria-current={current('/precios/')}>Precios</a></li>
+  </ul>
+  <ul class="small">
+    {services.map((s) => <li><a href={s.href} aria-current={current(s.href)}><b>{s.label}</b><small>{s.note}</small></a></li>)}
+  </ul>
+</div>
+
+<script>
+  // Links to a section of the page you're already on should also close the sheet.
+  const menu = document.getElementById('menu');
+  menu?.addEventListener('click', (e) => {
+    if ((e.target as Element).closest('a')) menu.hidePopover?.();
+  });
+</script>
+
+<style>
+  .top { max-width: 1240px; margin: 0 auto; display: flex; align-items: center; gap: 24px; padding: 20px 0; position: relative; z-index: 20; }
+  .logo { font: 800 18px/1 var(--display); font-variation-settings: 'wdth' 112; text-decoration: none; letter-spacing: -.01em; padding: 12px 0; }
+  .links { display: flex; align-items: center; gap: clamp(16px, 2vw, 26px); margin-inline: auto; font-size: 15px; }
+  .links > a, .dl { text-decoration: none; color: rgb(255 255 255 / .88); padding: 10px 0; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .links > a:hover, .dl:hover, .drop:focus-within .dl { color: #fff; }
+  .links > a[aria-current], .dl.on { color: #fff; box-shadow: inset 0 -2px 0 #fff; }
+  .drop { position: relative; }
+  .drop ul { position: absolute; top: 100%; left: 50%; width: 300px; margin: 0; padding: 8px; list-style: none; border-radius: 22px; background: #fff; color: var(--night); box-shadow: 0 30px 60px -20px rgb(5 10 60 / .6); translate: -50% 6px; opacity: 0; visibility: hidden; transition: opacity .18s, translate .18s var(--out), visibility .18s; }
+  .drop:hover ul, .drop:focus-within ul { opacity: 1; visibility: visible; translate: -50% 0; }
+  .drop ul a { display: block; padding: 11px 14px; border-radius: 15px; text-decoration: none; }
+  .drop ul a:hover, .drop ul a[aria-current] { background: #eef1ff; }
+  .drop b { display: block; font-weight: 600; }
+  .drop small { color: #4a5070; font-size: 13px; }
+  .navcta { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; border: 1px solid rgb(255 255 255 / .35); border-radius: 99px; padding: 10px 18px; text-decoration: none; font-size: 15px; font-weight: 500; background: rgb(255 255 255 / .06); transition: background .2s; }
+  .navcta:hover { background: rgb(255 255 255 / .16); }
+  .navcta :global(svg) { width: 18px; height: 18px; }
+  .burger { display: none; align-items: center; gap: 10px; min-height: 48px; padding: 0 20px; border-radius: 99px; border: 1px solid rgb(255 255 255 / .35); background: rgb(255 255 255 / .06); color: #fff; font-weight: 500; }
+  .burger i { width: 16px; height: 8px; border-block: 2px solid currentColor; }
+  .sheet { display: none; }
+  @media (max-width: 960px) {
+    .links, .navcta { display: none; }
+    .burger { display: inline-flex; margin-left: auto; }
+    .top { padding: 12px 0; }
+    .sheet:popover-open { display: flex; }
+    .sheet { position: fixed; inset: 0; width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; border: 0; padding: 12px var(--edge) 32px; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; color: #fff; }
+    .sh { display: flex; align-items: center; justify-content: space-between; }
+    .sheet ul { list-style: none; margin: 0; padding: 0; }
+    .sheet a { text-decoration: none; }
+    .big { padding-block: 5vh 4vh !important; }
+    .big a { display: block; padding: 7px 0; font: 900 clamp(38px, 12.5vw, 64px)/1 var(--display); font-variation-settings: 'wdth' 118; letter-spacing: -.03em; }
+    .big a[aria-current] { color: transparent; -webkit-text-stroke: 1.5px #fff; }
+    .small { border-top: 1px solid rgb(255 255 255 / .25); }
+    .small a { display: block; padding: 13px 0; border-bottom: 1px solid rgb(255 255 255 / .25); }
+    .small b { display: block; font-weight: 600; font-size: 18px; }
+    .small small { color: rgb(255 255 255 / .85); font-size: 14px; }
+    @media (prefers-reduced-motion: no-preference) {
+      .sheet:popover-open { animation: sheet .28s var(--out); }
+      @keyframes sheet { from { opacity: 0; transform: translateY(-14px); } }
+    }
+  }
+  @media print { .top, .sheet { display: none; } }
+</style>

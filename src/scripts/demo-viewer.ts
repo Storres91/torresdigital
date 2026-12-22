@@ -16,8 +16,6 @@ export class DemoViewer extends HTMLElement {
     this.tabs = [...this.querySelectorAll<HTMLButtonElement>('[role=tab]')];
     this.tabs.forEach((tab, i) => tab.addEventListener('click', () => this.show(i)));
     this.querySelector('[role=tablist]')?.addEventListener('keydown', (e) => this.onKey(e as KeyboardEvent));
-    // Warm the cache once the page is idle.
-    setTimeout(() => this.demos.slice(1).forEach((d) => { new Image().src = d.desktop; new Image().src = d.phone; }), 1500);
   }
 
   private onKey(e: KeyboardEvent): void {
