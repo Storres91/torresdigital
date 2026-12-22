@@ -2,34 +2,52 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { demos } from '../src/data/demos.ts';
-import { prices, included, steps, formatCOP } from '../src/data/pricing.ts';
-import { roles } from '../src/data/experience.ts';
-import { site, formatPhone } from '../src/data/site.ts';
+import { PRICE, formatCOP, quote, quoteText } from '../src/data/pricing.ts';
+import { indexed } from '../src/data/pages.ts';
+import { site, formatPhone, waLink } from '../src/data/site.ts';
 
-const both = (l: { es: string; en: string }) => l.es.trim() !== '' && l.en.trim() !== '';
+const none = { pagina: false, google: false, whatsapp: false, secciones: 0, dominio: false, mantenimiento: false };
+const file = (p: string) => new URL(`../${p}`, import.meta.url);
 
 test('every demo has both screenshots', () => {
-  for (const d of demos) {
-    for (const kind of ['desktop', 'phone']) {
-      assert.ok(existsSync(new URL(`../public/demos/${d.id}-${kind}.webp`, import.meta.url)), `${d.id} ${kind}`);
-    }
+  for (const d of demos) for (const kind of ['desktop', 'phone']) assert.ok(existsSync(file(`public/demos/${d.id}-${kind}.webp`)), `${d.id} ${kind}`);
+});
+
+test('every page in the menu and sitemap exists', () => {
+  for (const p of indexed) {
+    const name = p.replace(/^\/|\/$/g, '') || 'index';
+    assert.ok(existsSync(file(`src/pages/${name}.astro`)) || existsSync(file(`src/pages/${name}/index.astro`)), p);
   }
 });
 
-test('all copy exists in Spanish and English', () => {
-  for (const d of demos) assert.ok(both(d.label) && both(d.mode), d.id);
-  for (const p of prices) assert.ok(both(p.name), p.name.es);
-  for (const x of [...included, ...steps]) assert.ok(both(x.title) && both(x.body), x.title.es);
-  for (const r of roles) assert.ok(both(r.title) && both(r.when) && r.points.every(both), r.title.es);
-});
-
 test('prices format the Colombian way', () => {
-  assert.equal(formatCOP(490000), '$490.000');
-  assert.equal(formatCOP(39000), '$39.000');
+  assert.equal(formatCOP(490_000), '$490.000');
+  assert.equal(formatCOP(-80_000), '-$80.000');
+  assert.equal(formatCOP(0), '$0');
 });
 
-test('contact details are well formed when set', () => {
-  if (site.whatsapp) assert.match(site.whatsapp, /^57\d{10}$/);
-  if (site.email) assert.match(site.email, /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i);
+test('page and Google together cost the bundle price, with WhatsApp Business included', () => {
+  const q = quote({ ...none, pagina: true, google: true, whatsapp: true });
+  assert.equal(q.total, PRICE.combo);
+  assert.equal(q.half, 245_000);
+  assert.equal(q.lines.find((l) => l.name === 'WhatsApp Business')?.amount, 0);
+});
+
+test('without the bundle everything is charged on its own', () => {
+  assert.equal(quote({ ...none, google: true, whatsapp: true }).total, 260_000);
+  assert.equal(quote({ ...none, pagina: true, secciones: 2, dominio: true }).total, 610_000);
+});
+
+test('maintenance is monthly and never part of the total', () => {
+  const q = quote({ ...none, pagina: true, mantenimiento: true });
+  assert.equal(q.total, PRICE.pagina);
+  assert.equal(q.monthly, PRICE.mantenimiento);
+  assert.match(quoteText(q), /Mantenimiento: \$39\.000 al mes/);
+});
+
+test('contact details are well formed', () => {
+  assert.match(site.whatsapp, /^57\d{10}$/);
+  assert.match(site.email, /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i);
   assert.equal(formatPhone('573001234567'), '300 123 4567');
+  assert.equal(waLink('a b&c'), `https://wa.me/${site.whatsapp}?text=a%20b%26c`);
 });

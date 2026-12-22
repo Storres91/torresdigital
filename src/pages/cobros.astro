@@ -1,0 +1,255 @@
+---
+/** /cobros/: Cartera por WhatsApp. The calendar and the reply reader run the prototype's own rules (src/lib/cobros.ts). */
+import Site from '../layouts/Site.astro';
+import PageTop from '../components/PageTop.astro';
+import EndCta from '../components/EndCta.astro';
+
+const wa = 'Hola, vi los cobros automáticos en torresdigital.co y quiero saber cómo sería en mi negocio.';
+---
+<Site
+  title="Cobros automáticos por WhatsApp | Torres Digital"
+  description="Recordatorios de pago por WhatsApp que respetan la Ley 2300, entienden lo que contesta el cliente y te muestran quién pagó. Pruébalo aquí."
+  path="/cobros/"
+  og="/og/cobros.jpg"
+  ogAlt="Panel de Cartera por WhatsApp con facturas y recordatorios"
+  wa={wa}
+>
+  <PageTop
+    title="Cobra sin tener que perseguir a nadie"
+    lead="Subes el Excel con lo que te deben. El sistema le recuerda a cada cliente por WhatsApp, entiende lo que contesta y te muestra quién ya pagó."
+    wa={wa}
+    tail="clamp(56px, 7vw, 96px)"
+  />
+  <main>
+    <section class="wrap cal" aria-labelledby="cal-h">
+      <div class="top2">
+        <h2 class="h2" id="cal-h">¿Cuándo se vence la factura?</h2>
+        <label class="date"><span class="sr">Fecha de vencimiento</span><input type="date" id="due" required /></label>
+      </div>
+      <ol class="line" id="line" role="tablist" aria-label="Recordatorios"></ol>
+      <p class="why" id="why" role="status"></p>
+    </section>
+
+    <section class="wrap try" aria-labelledby="try-h">
+      <div class="chat">
+        <div class="ch-h"><span class="av" aria-hidden="true">D</span><div><b>Distribuciones Andinas</b><small id="when"></small></div></div>
+        <div class="ch-b" id="log" role="log" aria-live="polite"></div>
+        <form class="say" id="say">
+          <label class="sr" for="txt">Contesta como si fueras el cliente</label>
+          <input id="txt" type="text" maxlength="140" autocomplete="off" placeholder="Contesta como el cliente" />
+          <button type="submit" aria-label="Enviar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+        </form>
+        <div class="sug" id="sug">
+          {['Ya le consigné ayer', 'Le pago el viernes', 'El 20 le transfiero', 'NO'].map((t) => <button type="button">{t}</button>)}
+        </div>
+      </div>
+      <div class="read">
+        <h2 class="h2" id="try-h">Contéstale y mira qué entiende</h2>
+        <p class="lead">Escribe lo que te diría un cliente. Quien lee la respuesta es el mismo código del sistema.</p>
+        <div class="inv">
+          <p class="r1"><span>Ferretería El Tornillo</span><span>FV-2041</span></p>
+          <p class="r2"><strong>$1.250.000</strong><span class="pill" id="pill">Pendiente</span></p>
+          <p class="r3" id="note">Esperando respuesta.</p>
+        </div>
+        <p class="fine">Empresa, cliente y factura son de ejemplo. Nada de lo que escribas sale de esta página.</p>
+      </div>
+    </section>
+
+    <section class="sec">
+      <div class="wrap">
+        <h2>Todo queda en un panel</h2>
+        <p class="lead">Este es el prototipo funcionando con datos de ejemplo. Cada lunes te llega el resumen por WhatsApp: cuánto te deben, cuánto está vencido y cuánto entró.</p>
+        <div class="pan">
+          <div class="win"><span class="bar"><i></i><i></i><i></i><span>cartera, panel del negocio</span></span>
+            <picture><source media="(max-width: 700px)" srcset="/demos/cart-facturas-phone.webp" width="780" height="1000" /><img src="/demos/cart-facturas.webp" alt="Tabla de facturas: cliente, valor, fecha de vencimiento, estado (dice que pagó, vencida, promete fecha, al día, pagada) y próximo recordatorio" width="1728" height="1059" loading="lazy" decoding="async" /></picture>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec">
+      <div class="wrap split">
+        <div><h2>Cobrar bien también es la ley</h2><p class="lead">La Ley 2300 de 2023 dice cuándo y cómo se le puede escribir a alguien que debe. El sistema no se la salta.</p></div>
+        <dl class="law">
+          <div><dt>Lunes a viernes</dt><dd>7 a. m. a 7 p. m.</dd></div>
+          <div><dt>Sábados</dt><dd>8 a. m. a 3 p. m.</dd></div>
+          <div><dt>Domingos y festivos</dt><dd>Nunca</dd></div>
+          <div><dt>Mensajes por cliente</dt><dd>Máximo uno al día</dd></div>
+          <div><dt>Permiso</dt><dd>Solo a quien aceptó que le cobres por WhatsApp</dd></div>
+          <div><dt>Si contesta NO</dt><dd>No se le vuelve a escribir</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="sec">
+      <div class="wrap split">
+        <div><h2>Para usarlo en tu negocio</h2></div>
+        <div class="faq">
+          <details open><summary>¿Ya lo puedo usar?</summary><p>El sistema funciona en modo de prueba. Para que mande mensajes de verdad hay que conectar un número de WhatsApp de tu negocio y que WhatsApp apruebe los textos. Eso lo hacemos nosotros y va en la propuesta.</p></details>
+          <details><summary>¿Tengo que cambiar mi Excel?</summary><p>Casi nunca. Necesita cliente, celular, número de factura, valor y fecha de vencimiento. Si tus columnas se llaman distinto, lo ajustamos.</p></details>
+          <details><summary>¿Y si el cliente dice que ya pagó?</summary><p>Queda como "dice que pagó" y los recordatorios se detienen hasta que tú confirmes.</p></details>
+          <details><summary>¿Cuánto cuesta?</summary><p>Depende de cuántas facturas manejas y de si hay que conectarlo con tu programa contable. Te lo cotizamos por escrito.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <EndCta title="¿Cuánto te deben hoy?" text="Cuéntanos cuántas facturas a crédito tienes abiertas y te decimos si esto te sirve." wa="Hola, vi los cobros automáticos en torresdigital.co. Hoy tengo más o menos estas facturas por cobrar: " />
+  </main>
+</Site>
+
+<script>
+  import { addDays, answer, formatDate, isHoliday, message, readReply, schedule, todayBogota, type Send } from '../lib/cobros.ts';
+
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const due = $<HTMLInputElement>('due'), line = $('line'), why = $('why'), log = $('log'), when = $('when');
+  const pill = $('pill'), note = $('note'), txt = $<HTMLInputElement>('txt');
+  const AMOUNT = 1_250_000;
+  const today = todayBogota();
+  const day = new Intl.DateTimeFormat('es-CO', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+  const mon = new Intl.DateTimeFormat('es-CO', { month: 'short', timeZone: 'UTC' });
+  const wk = new Intl.DateTimeFormat('es-CO', { weekday: 'short', timeZone: 'UTC' });
+  const at = (s: string) => new Date(s + 'T00:00:00Z');
+  const clock = (h: number) => `${h} a. m.`;
+  const label = (o: number) => (o < 0 ? `${-o} días antes` : o === 0 ? 'El día que vence' : `${o} días después`);
+  let sends: Send[] = [], picked = 1;
+
+  /** Start on the next holiday, because that's the case where the calendar does something you'd have forgotten. */
+  function firstDate() {
+    for (let i = 4; i < 120; i++) if (isHoliday(addDays(today, i))) return addDays(today, i);
+    return addDays(today, 7);
+  }
+  function reset() {
+    pill.textContent = 'Pendiente';
+    pill.className = 'pill';
+    note.textContent = 'Esperando respuesta.';
+  }
+  function bubble(side: 'c' | 'u', text: string) {
+    const d = document.createElement('div');
+    d.className = `m ${side} in`;
+    d.textContent = text;
+    log.append(d);
+  }
+  function pick(i: number, focus = false) {
+    picked = i;
+    const s = sends[i]!;
+    [...line.children].forEach((li, n) => {
+      const b = li.firstElementChild as HTMLButtonElement;
+      b.setAttribute('aria-selected', String(n === i));
+      b.tabIndex = n === i ? 0 : -1;
+      if (n === i && focus) b.focus();
+    });
+    const moved = s.shift ? `El ${day.format(at(s.wanted))} es ${s.shift}, así que se corre al ${day.format(at(s.date))}.` : '';
+    why.textContent = moved || `Sale el ${day.format(at(s.date))} a las ${clock(s.hour)}`;
+    when.textContent = `${day.format(at(s.date))}, ${clock(s.hour)}`;
+    log.replaceChildren();
+    bubble('u', message(due.value, s.date, AMOUNT));
+    reset();
+  }
+  function draw() {
+    if (!due.value) return;
+    sends = schedule(due.value);
+    line.replaceChildren(...sends.map((s, i) => {
+      const li = document.createElement('li');
+      li.setAttribute('role', 'presentation');
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('role', 'tab');
+      b.className = s.shift ? 'moved' : '';
+      const d = at(s.date);
+      const parts: [string, string][] = [['small', label(s.offset)], ['strong', String(d.getUTCDate())], ['span', `${wk.format(d)} · ${mon.format(d)}`.replaceAll('.', '')], ['em', s.shift ? `se corre: era ${s.shift}` : clock(s.hour)]];
+      parts.forEach(([tag, text]) => { const e = document.createElement(tag); e.textContent = text; b.append(e); });
+      b.addEventListener('click', () => pick(i));
+      li.append(b);
+      return li;
+    }));
+    pick(picked);
+  }
+  line.addEventListener('keydown', (e) => {
+    const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (step) { e.preventDefault(); pick((picked + step + sends.length) % sends.length, true); }
+  });
+  due.addEventListener('change', draw);
+
+  function reply(text: string) {
+    const t = text.trim();
+    if (!t) return;
+    window.umami?.track('cobros-respuesta');
+    bubble('c', t);
+    const r = readReply(t, sends[picked]!.date);
+    const back = answer(r);
+    if (back) bubble('u', back);
+    const [name, cls, said] =
+      r.intent === 'promise' ? [`Promete ${formatDate(r.date)}`, 'pill blue', 'Queda anotada la fecha y no se le escribe hasta entonces. Si no paga, los recordatorios siguen al otro día.']
+      : r.intent === 'reported_paid' ? ['Dice que pagó', 'pill sun', 'Los recordatorios se detienen hasta que confirmes el pago.']
+      : r.intent === 'opt_out' ? ['No escribir', 'pill red', 'Este cliente no recibe más recordatorios y queda marcado en el panel.']
+      : ['Para revisar', 'pill sun', 'No es una respuesta de pago, así que no contesta por ti: te la deja en el panel.'];
+    pill.textContent = name!;
+    pill.className = cls!;
+    note.textContent = said!;
+  }
+  $('say').addEventListener('submit', (e) => { e.preventDefault(); reply(txt.value); txt.value = ''; });
+  $('sug').addEventListener('click', (e) => { const b = (e.target as Element).closest('button'); if (b) reply(b.textContent ?? ''); });
+
+  due.min = addDays(today, -60);
+  due.value = firstDate();
+  draw();
+</script>
+
+<style>
+  .cal { padding-top: clamp(44px, 5vw, 72px); }
+  .top2 { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 18px 32px; }
+  .date input { min-height: 56px; padding: 0 20px; border-radius: 99px; border: 2px solid var(--link); background: var(--bg); font: 700 20px/1 var(--display); font-variation-settings: 'wdth' 108; }
+  .line { list-style: none; margin: 44px 0 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border-top: 3px solid var(--ink); }
+  .line :global(button) { position: relative; width: 100%; height: 100%; display: grid; justify-items: start; align-content: start; text-align: left; border: 0; background: none; padding: 20px 14px 18px; border-radius: 0 0 20px 20px; transition: background .2s; }
+  .line :global(button)::before { content: ''; position: absolute; top: -10px; left: 14px; width: 17px; height: 17px; border-radius: 50%; background: var(--bg); border: 3px solid var(--ink); transition: background .2s, border-color .2s; }
+  .line :global(button:hover) { background: var(--card); }
+  .line :global(small) { font-size: 14px; color: var(--mut); }
+  .line :global(strong) { font: 900 clamp(40px, 5vw, 66px)/1 var(--display); font-variation-settings: 'wdth' 108; letter-spacing: -.04em; margin: 6px 0 2px; }
+  .line :global(span) { font-weight: 600; }
+  .line :global(em) { font-style: normal; font-size: 13px; color: var(--mut); margin-top: 4px; }
+  .line :global(.moved em) { color: light-dark(#8a5a00, #ffd84d); font-weight: 600; }
+  .line :global([aria-selected='true']) { background: var(--co); color: #fff; }
+  .line :global([aria-selected='true'])::before { background: var(--sun); border-color: var(--co); }
+  .line :global([aria-selected='true'] small), .line :global([aria-selected='true'] em) { color: rgb(255 255 255 / .9); }
+  .line :global([aria-selected='true'].moved em) { color: var(--sun); }
+  .why { margin: 16px 0 0; font-size: 17px; font-weight: 500; min-height: 1.6em; }
+  .try { display: grid; grid-template-columns: minmax(0, 460px) minmax(0, 1fr); gap: clamp(28px, 6vw, 96px); align-items: center; padding-block: clamp(32px, 4vw, 56px) clamp(64px, 8vw, 104px); }
+  .try .ch-h { background: #0b7a53; }
+  .try .av { color: #0b7a53; }
+  .try .ch-b { min-height: 290px; }
+  .say { display: flex; gap: 8px; padding: 0 14px 10px; }
+  .say input { flex: 1; min-height: 48px; border-radius: 99px; border: 1.5px solid light-dark(#c3c9dd, #434b72); background: light-dark(#fff, #10152a); padding: 0 18px; }
+  .say input::placeholder { color: var(--mut); }
+  .say button { flex: none; width: 48px; height: 48px; border-radius: 50%; border: 0; background: #0b7a53; color: #fff; display: grid; place-items: center; }
+  .sug { display: flex; flex-wrap: wrap; gap: 8px; padding: 2px 14px 18px; }
+  .sug button { min-height: 40px; padding: 6px 14px; border-radius: 99px; border: 1px solid light-dark(#c3c9dd, #434b72); background: none; font-size: 14px; }
+  .sug button:hover { border-color: var(--link); color: var(--link); }
+  .inv { margin: 28px 0 0; padding: 20px 0; border-block: 2px solid var(--ink); }
+  .inv p { margin: 0; display: flex; justify-content: space-between; align-items: baseline; gap: 12px 20px; flex-wrap: wrap; }
+  .inv .r1 { color: var(--mut); }
+  .inv .r2 { margin: 6px 0 10px; align-items: center; }
+  .inv strong { font: 900 clamp(32px, 4vw, 52px)/1 var(--display); font-variation-settings: 'wdth' 108; letter-spacing: -.03em; }
+  .pill { font-weight: 600; font-size: 15px; padding: 8px 15px; border-radius: 99px; background: light-dark(#e6e9f4, #2a3155); }
+  .pill.blue { background: light-dark(#dfe5ff, #26357f); color: light-dark(#1630d8, #d3dbff); }
+  .pill.sun { background: light-dark(#ffeaa0, #574910); color: light-dark(#5a4300, #ffe693); }
+  .pill.red { background: light-dark(#ffdcd8, #5b231d); color: light-dark(#9c1c10, #ffc9c2); }
+  .inv .r3 { min-height: 3em; }
+  .fine { font-size: 14px; color: var(--mut); margin: 16px 0 0; }
+  .pan { margin-top: 34px; background: var(--card); border-radius: 28px; padding: clamp(16px, 4vw, 56px) clamp(16px, 5vw, 72px) 0; overflow: hidden; }
+  .win { border-radius: 14px 14px 0 0; background: #fff; box-shadow: 0 30px 60px -30px rgb(10 20 80 / .5), 0 0 0 1px rgb(14 18 32 / .08); }
+  .win img { display: block; width: 100%; height: auto; }
+  .law { margin: 0; border-top: 2px solid var(--ink); }
+  .law div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 4px 24px; padding: 15px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+  .law dt { color: var(--mut); }
+  .law dd { margin: 0; font: 700 20px/1.25 var(--display); font-variation-settings: 'wdth' 110; }
+  @media (max-width: 860px) {
+    /* Heading, chat, then the invoice, so its state changes right under the answer. */
+    .try { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
+    .read { display: contents; }
+    .try .chat { max-width: none; order: 2; margin-top: 26px; }
+    .inv { order: 3; }
+    .read .fine { order: 4; }
+    .line { display: flex; overflow-x: auto; scroll-snap-type: x proximity; margin-inline: calc(var(--edge) * -1); padding: 12px var(--edge) 0; border-top: 0; scrollbar-width: none; }
+    .line :global(li) { flex: 0 0 132px; border-top: 3px solid var(--ink); scroll-snap-align: center; }
+  }
+</style>

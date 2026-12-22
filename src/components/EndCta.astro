@@ -1,0 +1,17 @@
+---
+/** Closing cobalt block: one line in display type and the WhatsApp button. */
+import { waLink } from '../data/site.ts';
+interface Props { title: string; text: string; wa?: string; event?: string; label?: string }
+const { title, text, wa, event = 'whatsapp-end', label = 'Escribir por WhatsApp' } = Astro.props;
+---
+<section class="end on-blue">
+  <h2>{title}</h2>
+  <p>{text}</p>
+  <a class="bigcta" data-umami-event={event} href={waLink(wa)}>{label} <b aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></b></a>
+</section>
+
+<style>
+  .end { text-align: center; padding: clamp(64px, 9vw, 112px) 20px; }
+  h2 { margin: 0 auto; font: 900 clamp(38px, 7vw, 96px)/.95 var(--display); font-variation-settings: 'wdth' 125; letter-spacing: -.03em; text-transform: uppercase; max-width: 15ch; text-wrap: balance; color: #fff; }
+  p { margin: 18px auto 28px; max-width: 46ch; font-size: 17px; color: rgb(255 255 255 / .9); }
+</style>

@@ -1,0 +1,30 @@
+---
+import Site from '../layouts/Site.astro';
+import PageTop from '../components/PageTop.astro';
+import { site, waLink, formatPhone } from '../data/site.ts';
+---
+<Site title="Privacidad | Torres Digital" description="Qué datos guarda torresdigital.co, para qué los usamos y cómo pedir que los borremos." path="/privacidad/">
+  <PageTop title="Qué hacemos con tus datos" lead="Poco: esta página no te pide registrarte ni usa cookies de publicidad." />
+  <main class="wrap doc">
+    <h2>Quién responde</h2>
+    <p>Torres Digital, a cargo de {site.name}, en {site.city}. Puedes escribir a <a href={`mailto:${site.email}`}>{site.email}</a> o al WhatsApp <a href={waLink('Hola, tengo una pregunta sobre mis datos.')}>{formatPhone(site.whatsapp)}</a>.</p>
+    <h2>Cuando visitas la página</h2>
+    <p>Contamos visitas y clics con Umami, una herramienta que no usa cookies. Vemos qué página se abrió, desde qué país y qué tipo de equipo, y qué botón se tocó. No vemos tu nombre ni tu número.</p>
+    <p>La página está alojada en GitHub Pages, que guarda registros técnicos de cada visita, como la dirección IP, por seguridad.</p>
+    <p>Lo que escribes en la caja del inicio, en la cuenta de precios o en los chats de prueba se queda en tu navegador. Solo nos llega si tú mismo lo envías por WhatsApp.</p>
+    <h2>Cuando nos escribes</h2>
+    <p>Por WhatsApp o correo recibimos tu nombre, tu número o tu dirección, y lo que nos cuentes de tu negocio. Lo usamos para contestarte, cotizar y hacer el trabajo. No lo vendemos ni lo pasamos a nadie para que te haga publicidad.</p>
+    <p>Para trabajar usamos servicios de otras empresas, entre ellos WhatsApp, Google y herramientas de inteligencia artificial, y parte de esa información puede pasar por sus sistemas.</p>
+    <h2>Tus derechos</h2>
+    <p>La Ley 1581 de 2012 te permite saber qué datos tuyos tenemos, corregirlos, pedir que los borremos y retirar el permiso para usarlos. Escríbenos por cualquiera de los medios de arriba. Las consultas se contestan en un máximo de 10 días hábiles y los reclamos en 15. Si no quedas conforme, puedes acudir a la Superintendencia de Industria y Comercio.</p>
+    <p class="when">Vigente desde el 22 de diciembre de 2026.</p>
+  </main>
+</Site>
+
+<style>
+  .doc { padding-block: clamp(40px, 6vw, 72px) clamp(64px, 8vw, 104px); }
+  h2 { margin: 44px 0 10px; font: 700 26px/1.15 var(--display); font-variation-settings: 'wdth' 112; letter-spacing: -.01em; }
+  h2:first-child { margin-top: 0; }
+  p { margin: 0 0 1em; max-width: 64ch; font-size: 17px; line-height: 1.6; }
+  .when { color: var(--mut); font-size: 15px; margin-top: 40px; }
+</style>

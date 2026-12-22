@@ -1,4 +1,122 @@
 ---
-import Home from '../../components/Home.astro';
+/** /en/: work history for remote roles. Nothing here that isn't on the CV. */
+import Site from '../../layouts/Site.astro';
+import DemoViewer from '../../components/DemoViewer.astro';
+import { roles, stack } from '../../data/experience.ts';
+import { site, waLink, formatPhone } from '../../data/site.ts';
+
+const wa = "Hi Santiago, I'm writing from torresdigital.co/en";
+const mail = `mailto:${site.email}?subject=${encodeURIComponent('Remote work')}`;
+const schema = {
+  '@context': 'https://schema.org', '@type': 'Person', name: site.name, jobTitle: 'Software developer', url: `${site.url}/en/`,
+  image: `${site.url}${site.photo}`, email: site.email,
+  address: { '@type': 'PostalAddress', addressLocality: 'Medellín', addressCountry: 'CO' },
+  sameAs: [`https://github.com/${site.github}`, `https://www.linkedin.com/in/${site.linkedin}`],
+};
 ---
-<Home lang="en" />
+<Site
+  lang="en"
+  title="Santiago Torres | Software developer, Medellín"
+  description="Software developer in Medellín, Colombia. Java and Spring, Node.js and React. Two and a half years on Mercado Libre's billing team."
+  path="/en/"
+  og="/og/en.jpg"
+  ogAlt="Santiago Torres, software developer in Medellín"
+  wa={wa}
+  schema={schema}
+>
+  <header class="head on-blue">
+    <div class="bar0">
+      <a class="logo" href="/en/">Santiago Torres</a>
+      <nav aria-label="Sections"><a href="#experience">Experience</a><a href="#work">Work</a><a href="/" lang="es" hreflang="es">Español</a></nav>
+    </div>
+    <div class="in" id="contenido">
+      <div>
+        <h1>Backend that handles money, front ends people can use</h1>
+        <p class="lede">I'm a software developer in Medellín. Java with Spring and Node.js on the backend, React on the front. I spent two and a half years on Mercado Libre's billing team; now I build for local businesses and take remote work.</p>
+        <div class="go">
+          <a class="bigcta" href={mail} data-umami-event="en-email">Email me <b aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></b></a>
+          <a class="li" href={`https://www.linkedin.com/in/${site.linkedin}`} data-umami-event="en-linkedin">LinkedIn</a>
+          <a class="li" href={`https://github.com/${site.github}`} data-umami-event="en-github">GitHub</a>
+        </div>
+      </div>
+      <img src={site.photo} alt="Santiago Torres" width="480" height="480" />
+    </div>
+    <ul class="facts"><li>Medellín, Colombia (UTC−5)</li><li>Native Spanish, C1 English</li><li>Open to remote contract and full-time roles</li></ul>
+  </header>
+  <main>
+    <section class="wrap xp split" id="experience">
+      <div>
+        <h2 class="h2">Experience</h2>
+        <p class="lead">Studied Systems and Computer Engineering at EIA University, Medellín (2020–2023, full scholarship, did not finish).</p>
+        <dl>{stack.map((g) => <div><dt>{g.group}</dt><dd>{g.items.join(', ')}</dd></div>)}</dl>
+      </div>
+      <ol>
+        {roles.map((r) => (
+          <li>
+            <h3>{r.title}</h3>
+            <span class="when">{r.when}</span>
+            {r.org && <p class="org">{r.org}</p>}
+            {r.points.map((p) => <p>{p}</p>)}
+          </li>
+        ))}
+      </ol>
+    </section>
+    <section class="sec" id="work">
+      <div class="wrap split">
+        <div>
+          <h2>Pages you can open</h2>
+          <p class="lead">Eight demo sites for neighborhood businesses, built with Astro and TypeScript from one data file each. Customers book or order on the page and the message arrives on WhatsApp.</p>
+          <p class="lead">There is also a payment reminder system in Node.js and SQLite. <a class="more" href="/cobros/">Its page</a> runs the real reply parser in your browser (in Spanish).</p>
+        </div>
+        <DemoViewer />
+      </div>
+    </section>
+    <section class="end on-blue">
+      <div class="wrap">
+        <h2>Get in touch</h2>
+        <p><a href={mail}>{site.email}</a><a href={waLink(wa)}>WhatsApp +57 {formatPhone(site.whatsapp)}</a></p>
+      </div>
+    </section>
+  </main>
+</Site>
+
+<style>
+  .head { padding: 0 var(--edge) 36px; }
+  .bar0, .in, .facts { max-width: 1240px; margin-inline: auto; }
+  .bar0 { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 0; }
+  .logo { font: 800 18px/1 var(--display); font-variation-settings: 'wdth' 112; text-decoration: none; }
+  nav { display: flex; gap: 24px; font-size: 15px; }
+  nav a { text-decoration: none; padding: 10px 0; }
+  nav a:hover { text-decoration: underline; }
+  .in { display: grid; grid-template-columns: minmax(0, 1fr) clamp(200px, 27vw, 340px); gap: var(--gap); align-items: center; padding: clamp(28px, 5vw, 64px) 0; }
+  h1 { margin: 0; font: 800 clamp(38px, 5.6vw, 76px)/.99 var(--display); font-variation-settings: 'wdth' 118; letter-spacing: -.03em; color: #fff; max-width: 15ch; text-wrap: balance; }
+  .lede { margin: 24px 0 0; font-size: clamp(18px, 1.6vw, 21px); line-height: 1.45; max-width: 48ch; }
+  .in img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 50%; border: 6px solid #fff; }
+  .go { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 26px; margin-top: 30px; }
+  .go .bigcta b { background: var(--co); }
+  .li { font-weight: 600; padding: 12px 0; }
+  .facts { list-style: none; padding: 18px 0 0; margin-bottom: 0; display: flex; flex-wrap: wrap; gap: 6px 36px; border-top: 1px solid rgb(255 255 255 / .3); font-size: 15px; }
+  .xp { padding-block: clamp(56px, 8vw, 104px); }
+  dl { margin: 32px 0 0; }
+  dl div { padding: 12px 0; border-top: 1px solid var(--line); }
+  dt { font-weight: 600; }
+  dd { margin: 0; color: var(--mut); }
+  ol { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--ink); }
+  ol li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 20px; align-items: baseline; padding: 24px 0; border-bottom: 1px solid var(--line); }
+  h3 { margin: 0; font: 700 24px/1.15 var(--display); font-variation-settings: 'wdth' 112; }
+  .when { color: var(--mut); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  li p { grid-column: 1 / -1; margin: 8px 0 0; max-width: 62ch; }
+  li .org { margin-top: 0; color: var(--link); font-weight: 500; }
+  .end { padding: clamp(56px, 8vw, 96px) 0; }
+  .end h2 { margin: 0; font: 900 clamp(40px, 8vw, 110px)/.95 var(--display); font-variation-settings: 'wdth' 122; letter-spacing: -.035em; color: #fff; }
+  .end p { display: flex; flex-wrap: wrap; gap: 8px 36px; margin: 26px 0 0; font-size: 19px; font-weight: 600; }
+  .end p a { padding: 8px 0; }
+  @media (max-width: 760px) {
+    .in { grid-template-columns: minmax(0, 1fr); }
+    .in img { width: 120px; order: -1; border-width: 4px; }
+    nav { gap: 16px; }
+    nav a:first-child { display: none; }
+    .go .bigcta { flex-basis: calc(100% - 76px); } /* the floating button lands beside it */
+    ol li { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

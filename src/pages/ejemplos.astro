@@ -1,0 +1,136 @@
+---
+/** /ejemplos/: the eight demos as one long list. Desktop shows a live preview beside it; phones show each screenshot in its row. */
+import Site from '../layouts/Site.astro';
+import PageTop from '../components/PageTop.astro';
+import EndCta from '../components/EndCta.astro';
+import { demos, demoImage, demoLive, shot } from '../data/demos.ts';
+
+const first = demos[0]!;
+---
+<Site
+  title="Ejemplos de páginas para negocios | Torres Digital"
+  description="Ocho páginas de ejemplo que puedes abrir y usar: barbería, almuerzos, veterinaria, panadería, taller, uñas, odontología y gimnasio."
+  path="/ejemplos/"
+  og="/og/ejemplos.jpg"
+  ogAlt="Páginas de ejemplo de Torres Digital en varios celulares"
+  wa="Hola, vi los ejemplos en torresdigital.co y quiero una página para mi negocio."
+>
+  <PageTop
+    title="Busca tu negocio y pruébalo"
+    lead="Abre una página, arma un pedido o reserva una cita, como lo haría un cliente tuyo. Los negocios son ficticios; todo lo demás funciona."
+    wa="Hola, vi los ejemplos en torresdigital.co y quiero una página para mi negocio."
+  />
+  <main>
+    <section class="wrap grid" aria-label="Ejemplos por tipo de negocio">
+      <ul class="list">
+        {demos.map((d, i) => (
+          <li>
+            <a href={demoLive(d.id)} data-id={d.id} data-umami-event={`demo-open-${d.id}`} class:list={{ on: i === 0 }}>
+              <img class="ph" src={demoImage(d.id, 'phone')} alt="" width={shot.phone[0]} height={shot.phone[1]} loading={i ? 'lazy' : 'eager'} decoding="async" />
+              <span class="t">{d.trade}</span>
+              <span class="n"><b>{d.name}.</b> {d.does}</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <div class="show" aria-hidden="true">
+        <a class="win" id="win" href={demoLive(first.id)} tabindex="-1">
+          <span class="bar"><i></i><i></i><i></i><span id="host">ejemplos.torresdigital.co/{first.id}</span></span>
+          <img id="desk" src={demoImage(first.id, 'desktop')} alt="" loading="lazy" width={shot.desktop[0]} height={shot.desktop[1]} />
+          <img id="phone" class="phone" src={demoImage(first.id, 'phone')} alt="" loading="lazy" width={shot.phone[0]} height={shot.phone[1]} />
+        </a>
+      </div>
+    </section>
+
+    <section class="sec">
+      <div class="wrap soft">
+        <div>
+          <h2>También hay software</h2>
+          <p class="lead">Cartera por WhatsApp les recuerda los pagos a los clientes de una distribuidora y anota lo que contestan. En su página puedes escribirle y ver qué entiende.</p>
+          <p><a class="bigcta solid" href="/cobros/">Probar los cobros <b aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></b></a></p>
+        </div>
+        <a class="cart" href="/cobros/" tabindex="-1" aria-hidden="true"><span class="bar"><i></i><i></i><i></i><span>cartera, panel del negocio</span></span><img src="/demos/cart-desktop.webp" alt="" width="1280" height="800" loading="lazy" decoding="async" /></a>
+      </div>
+    </section>
+
+    <EndCta title="¿El tuyo no está?" text="Dinos qué vendes y cómo te piden hoy. Te contamos cómo sería tu página." wa="Hola, vi los ejemplos en torresdigital.co. Mi negocio es " />
+  </main>
+</Site>
+
+<script>
+  import { demoImage, demoLive } from '../data/demos.ts';
+  const rows = [...document.querySelectorAll<HTMLAnchorElement>('.list a')];
+  const desk = document.getElementById('desk') as HTMLImageElement;
+  const phone = document.getElementById('phone') as HTMLImageElement;
+  const win = document.getElementById('win') as HTMLAnchorElement;
+  const host = document.getElementById('host')!;
+  let now = rows[0]?.dataset.id;
+
+  function show(row: HTMLAnchorElement) {
+    const id = row.dataset.id!;
+    if (id === now) return;
+    now = id;
+    rows.forEach((r) => r.classList.toggle('on', r === row));
+    const next = new Image();
+    next.src = demoImage(id, 'desktop');
+    // Swap only once the picture is ready, so the window never flashes empty.
+    next.decode().catch(() => {}).then(() => {
+      if (now !== id) return;
+      desk.src = next.src;
+      phone.src = demoImage(id, 'phone');
+      host.textContent = `ejemplos.torresdigital.co/${id}`;
+      win.href = demoLive(id);
+      win.classList.remove('in');
+      void win.offsetWidth;
+      win.classList.add('in');
+    });
+  }
+  if (matchMedia('(min-width: 961px)').matches) {
+    rows.forEach((r) => {
+      r.addEventListener('pointerenter', () => show(r));
+      r.addEventListener('focus', () => show(r));
+    });
+    // Fetch the other windows once the page is quiet.
+    addEventListener('load', () => setTimeout(() => rows.forEach((r) => (new Image().src = demoImage(r.dataset.id!, 'desktop'))), 1200));
+  }
+</script>
+
+<style>
+  .grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 7fr); gap: clamp(32px, 5vw, 80px); padding-block: clamp(40px, 5vw, 64px) clamp(56px, 7vw, 96px); align-items: start; }
+  .list { list-style: none; margin: 0; padding: 0; }
+  .list li { border-bottom: 1px solid var(--line); }
+  .list a { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; align-items: center; padding: 16px 0; text-decoration: none; }
+  .ph { display: none; }
+  .t { font: 800 clamp(32px, 3.9vw, 54px)/1 var(--display); font-variation-settings: 'wdth' 112; letter-spacing: -.025em; color: light-dark(#7b85a8, #7781ac); transition: color .2s, transform .3s var(--out); }
+  .n { grid-column: 1; margin-top: 6px; color: var(--mut); font-size: 15px; }
+  .n b { font-weight: 600; color: var(--ink); }
+  .list svg { grid-row: 1 / span 2; grid-column: 2; width: 26px; height: 26px; color: var(--link); opacity: 0; transition: opacity .2s; }
+  .list a.on .t { color: var(--link); transform: translateX(6px); }
+  .list a.on svg { opacity: 1; }
+  .show { position: sticky; top: 32px; padding: 8px 5% 40px 0; }
+  .win { display: block; position: relative; border-radius: 14px; background: #fff; text-decoration: none; box-shadow: 0 40px 70px -30px rgb(10 20 80 / .45), 0 0 0 1px rgb(14 18 32 / .08); }
+  .win #desk, .cart img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; border-radius: 0 0 14px 14px; }
+  .phone { position: absolute; right: -6%; bottom: -9%; width: 25%; height: auto; border: 5px solid var(--night); border-radius: 20px; rotate: 4deg; background: var(--night); box-shadow: 0 30px 40px -16px rgb(0 0 0 / .5); }
+  @media (prefers-reduced-motion: no-preference) {
+    .win.in #desk { animation: fade .35s both; }
+    .win.in .phone { animation: rise .5s var(--out) both; }
+    @keyframes fade { from { opacity: .25; } }
+    @keyframes rise { from { transform: translateY(26px); opacity: 0; } }
+  }
+  .soft { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--gap); align-items: center; }
+  .soft p:last-child { margin: 26px 0 0; }
+  .cart { display: block; border-radius: 14px; background: #fff; box-shadow: 0 40px 70px -40px rgb(10 20 80 / .45), 0 0 0 1px rgb(14 18 32 / .08); }
+
+  @media (max-width: 960px) {
+    .grid { grid-template-columns: minmax(0, 1fr); padding-top: 20px; }
+    .show { display: none; }
+    .list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 0 28px; }
+    .list li { border: 0; padding: 14px 0 18px; }
+    .list a { padding: 0; }
+    .ph { display: block; grid-column: 1 / -1; width: 100%; height: auto; aspect-ratio: 5 / 4; object-fit: cover; object-position: 0 9%; border-radius: 22px; margin-bottom: 14px; box-shadow: 0 0 0 1px var(--line); }
+    .t, .list a.on .t { color: var(--ink); transform: none; font-size: 32px; }
+    .list svg { opacity: 1; grid-row: 2; }
+    .soft { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

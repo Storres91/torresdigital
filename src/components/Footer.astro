@@ -1,20 +1,39 @@
 ---
-import { site } from '../data/site.ts';
-import type { Lang } from '../i18n/types.ts';
-import { ui } from '../i18n/ui.ts';
-
-interface Props { lang: Lang }
-const { lang } = Astro.props;
-const year = new Date().getFullYear();
+import { mainLinks, services } from '../data/pages.ts';
+import { site, waLink, formatPhone } from '../data/site.ts';
+interface Props { lang?: 'es' | 'en' }
+const { lang = 'es' } = Astro.props;
 ---
-<footer>
+<footer class="foot">
   <div class="wrap">
-    <span>© {year} {site.name} · {site.brand} · Medellín</span>
-    <span>{ui.footer.built[lang]}</span>
+    <div class="who">
+      <strong>{site.brand}</strong>
+      <span>{site.city}</span>
+      <a href={waLink()}>WhatsApp {formatPhone(site.whatsapp)}</a>
+      <a href={`mailto:${site.email}`}>{site.email}</a>
+    </div>
+    {lang === 'es' && <ul>{services.map((s) => <li><a href={s.href}>{s.label}</a></li>)}</ul>}
+    {lang === 'es' && <ul>{mainLinks.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>}
+    <ul>
+      {lang === 'es' ? <li><a href="/privacidad/">Privacidad</a></li> : <li><a href="/" lang="es">En español</a></li>}
+      {lang === 'es' && <li><a href="/en/" lang="en">English</a></li>}
+      <li><a href={`https://github.com/${site.github}`}>GitHub</a></li>
+      <li><a href={`https://www.linkedin.com/in/${site.linkedin}`}>LinkedIn</a></li>
+    </ul>
   </div>
 </footer>
 
 <style>
-  footer { padding: 28px 0 40px; font-size: 13px; color: var(--mute); }
-  .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .foot { background: var(--night); color: #c9cde0; padding: 48px 0 44px; font-size: 15px; }
+  .wrap { display: flex; flex-wrap: wrap; gap: 28px clamp(32px, 6vw, 88px); }
+  .who { display: grid; gap: 2px; margin-right: auto; align-content: start; }
+  strong { font: 800 24px/1.1 var(--display); font-variation-settings: 'wdth' 112; color: #fff; margin-bottom: 8px; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  a { text-decoration: none; display: inline-block; padding: 5px 0; }
+  a:hover { color: #fff; text-decoration: underline; }
+  a:focus-visible { outline-color: var(--sun); }
+  .who span { padding: 5px 0; }
+  /* leave room for the floating button at the very end of the page */
+  @media (max-width: 760px) { .foot { padding-bottom: 96px; } .who { width: 100%; } .wrap { gap: 28px 40px; } a, .who span { padding: 8px 0; } }
+  @media print { .foot { display: none; } }
 </style>

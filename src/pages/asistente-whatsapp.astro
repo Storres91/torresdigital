@@ -1,0 +1,200 @@
+---
+/** /asistente-whatsapp/: a scripted simulation with two sides, what the customer sees and what reaches the owner. */
+import Site from '../layouts/Site.astro';
+import PageTop from '../components/PageTop.astro';
+import EndCta from '../components/EndCta.astro';
+
+const wa = 'Hola, vi el asistente de WhatsApp en torresdigital.co y quiero uno para mi negocio.';
+---
+<Site
+  title="Asistente de WhatsApp para negocios en Medellín | Torres Digital"
+  description="Un asistente que responde precios y horarios, agenda citas y te pasa lo difícil. Pruébalo aquí con una barbería de ejemplo."
+  path="/asistente-whatsapp/"
+  og="/og/asistente.jpg"
+  ogAlt="Chat de ejemplo del asistente de WhatsApp de Torres Digital"
+  wa={wa}
+>
+  <PageTop
+    title="Que tu WhatsApp conteste mientras atiendes"
+    lead="Responde precios y horarios, agenda la cita y te llama cuando hace falta una persona. Pruébalo: tú eres el cliente."
+    wa={wa}
+    tail="clamp(150px, 17vw, 240px)"
+  />
+  <main>
+    <section class="wrap sim" aria-label="Simulación">
+      <div class="chat" id="sim">
+        <div class="ch-h"><span class="av" aria-hidden="true">N80</span><div><b>Barbería La Navaja 80</b><small id="state">en línea</small></div></div>
+        <div class="ch-b" id="log" role="log" aria-live="polite" tabindex="0" aria-label="Conversación"><div class="m u">¡Hola! Soy el asistente de La Navaja 80. ¿En qué te ayudo?</div></div>
+        <div class="keys" id="keys"></div>
+      </div>
+
+      <div class="owner">
+        <h2>Lo que te llega a ti</h2>
+        <p class="cnt"><strong id="solo">0</strong> <span id="solo-t">mensajes resueltos sin ti</span></p>
+        <ul id="feed" aria-live="polite"><li class="none">Toca una pregunta en el chat y mira qué te aparece aquí.</li></ul>
+        <p class="fine">Simulación con un negocio ficticio y respuestas escritas de antemano. El tuyo se arma con tus precios, tu horario y tus reglas.</p>
+      </div>
+    </section>
+
+    <section class="sec">
+      <div class="wrap duo">
+        <div>
+          <h2>Se encarga de</h2>
+          <ul>
+            <li>Las preguntas de siempre: cuánto vale, hasta qué hora, dónde quedan.</li>
+            <li>Tomar el pedido completo o buscar una hora libre.</li>
+            <li>Contestar de noche, los domingos y cuando tienes las manos ocupadas.</li>
+          </ul>
+        </div>
+        <div>
+          <h2>Te deja a ti</h2>
+          <ul>
+            <li>Los reclamos y todo lo que necesite criterio.</li>
+            <li>Los descuentos y las excepciones. No inventa precios.</li>
+            <li>Cualquier chat en el que el cliente pida hablar con una persona.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec">
+      <div class="wrap split">
+        <div><h2>Qué se necesita para montarlo</h2></div>
+        <div class="faq">
+          <details open><summary>¿Qué les tengo que mandar?</summary><p>Tus precios, el horario, la dirección y las diez preguntas que más te hacen. Si guardas citas en un cuaderno o en Google Calendar, también eso.</p></details>
+          <details><summary>¿Funciona con mi número de siempre?</summary><p>Lo revisamos contigo antes de cotizar. Depende de cómo tengas hoy tu WhatsApp Business, y WhatsApp tiene que aprobar la conexión.</p></details>
+          <details><summary>¿Los clientes saben que es un asistente?</summary><p>Sí. Se presenta como asistente en el primer mensaje, y pedir una persona siempre es una opción.</p></details>
+          <details><summary>¿Cuánto cuesta?</summary><p>Depende de lo que tenga que hacer, así que te lo cotizamos por escrito. Aparte, WhatsApp cobra algunos mensajes que manda el negocio; en la propuesta va ese cálculo.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <EndCta title="¿Qué te preguntan todo el día?" text="Mándanos tres preguntas de tus clientes y te decimos cuáles puede contestar un asistente." wa="Hola, vi el asistente en torresdigital.co. Mis clientes siempre me preguntan: " />
+  </main>
+</Site>
+
+<script>
+  /** A tiny scripted conversation. Each option says what the customer writes, what the assistant answers and what the owner gets. */
+  type Card = { kind: 'auto' | 'cita' | 'tuyo'; title: string; text: string };
+  type Option = { say: string; reply: string[]; card?: Card; next?: Option[] };
+
+  const $ = (id: string) => document.getElementById(id)!;
+  const log = $('log'), keys = $('keys'), feed = $('feed'), state = $('state');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let solved = 0, busy = false;
+
+  const book = (what: string, price: string): Option[] =>
+    ['3:15 p. m.', '4:45 p. m.', '6:15 p. m.'].map((h) => ({
+      say: `A las ${h}`,
+      reply: [`Listo, te esperamos mañana a las ${h} para ${what.toLowerCase()}. Vale ${price}. Si no alcanzas a llegar, escríbeme por aquí y la movemos.`],
+      card: { kind: 'cita', title: `Cita nueva: ${what}`, text: `Mañana, ${h} · ${price} · 300 555 0142` },
+    }));
+
+  const home: Option[] = [
+    { say: '¿Cuánto vale el corte?', reply: ['El corte clásico vale $25.000 y corte + barba $40.000. ¿Te aparto un turno?'], card: { kind: 'auto', title: 'Preguntaron un precio', text: 'Corte clásico y corte + barba. Ya quedó contestado.' } },
+    { say: '¿Hasta qué hora abren hoy?', reply: ['De lunes a jueves abrimos de 10 a. m. a 8 p. m., viernes y sábado de 9 a. m. a 9 p. m., y los domingos hasta las 3 p. m.'], card: { kind: 'auto', title: 'Preguntaron el horario', text: 'Ya quedó contestado.' } },
+    {
+      say: 'Quiero reservar para mañana', reply: ['Claro. ¿Qué te vas a hacer?'],
+      next: [
+        { say: 'Corte clásico', reply: ['Para mañana me quedan estas horas:'], next: book('Corte clásico', '$25.000') },
+        { say: 'Corte + barba', reply: ['Para mañana me quedan estas horas:'], next: book('Corte + barba', '$40.000') },
+      ],
+    },
+    { say: 'Quedé mal con el último corte', reply: ['Qué pena contigo. Esto lo tiene que ver una persona: ya le avisé a Andrés y él te escribe por aquí mismo.'], card: { kind: 'tuyo', title: 'Te toca a ti', text: 'Un cliente quedó inconforme con su corte. El asistente no le prometió nada; el chat está esperándote.' } },
+  ];
+  let menu = home;
+
+  const wait = (ms: number) => new Promise((r) => setTimeout(r, calm ? 0 : ms));
+  function bubble(side: 'c' | 'u', text: string) {
+    const d = document.createElement('div');
+    d.className = `m ${side} in`;
+    d.textContent = text;
+    log.append(d);
+    log.scrollTo({ top: log.scrollHeight, behavior: calm ? 'auto' : 'smooth' });
+  }
+  function card(c: Card) {
+    feed.querySelector('.none')?.remove();
+    const li = document.createElement('li');
+    li.className = `${c.kind} in`;
+    const b = document.createElement('b'), p = document.createElement('span');
+    b.textContent = c.title;
+    p.textContent = c.text;
+    li.append(b, p);
+    feed.prepend(li);
+    while (feed.children.length > 4) feed.lastElementChild!.remove();
+    if (c.kind !== 'tuyo') {
+      solved += 1;
+      $('solo').textContent = String(solved);
+      $('solo-t').textContent = solved === 1 ? 'mensaje resuelto sin ti' : 'mensajes resueltos sin ti';
+    }
+  }
+  function options(list: Option[]) {
+    menu = list;
+    keys.replaceChildren(...list.map((o) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = o.say;
+      b.addEventListener('click', () => pick(o));
+      return b;
+    }));
+  }
+  async function pick(o: Option) {
+    if (busy) return;
+    busy = true;
+    const typed = keys.contains(document.activeElement);
+    keys.classList.add('off');
+    window.umami?.track('asistente-simulacion');
+    bubble('c', o.say);
+    await wait(450);
+    for (const r of o.reply) {
+      state.textContent = 'escribiendo…';
+      await wait(900);
+      state.textContent = 'en línea';
+      bubble('u', r);
+    }
+    if (o.card) { await wait(350); card(o.card); }
+    options(o.next ?? home);
+    keys.classList.remove('off');
+    if (typed) keys.querySelector('button')?.focus({ preventScroll: true });
+    busy = false;
+  }
+  options(menu);
+</script>
+
+<style>
+  .sim { display: grid; grid-template-columns: minmax(0, 460px) minmax(0, 1fr); gap: clamp(28px, 6vw, 96px); align-items: end; margin-top: calc(clamp(150px, 17vw, 240px) * -.56); position: relative; z-index: 2; padding-bottom: clamp(56px, 7vw, 96px); }
+  .chat { box-shadow: 0 50px 80px -40px rgb(10 20 80 / .65), 0 0 0 1px rgb(255 255 255 / .12); }
+  .ch-h { background: var(--night); }
+  .av { background: #d92b2b; color: #fff; font-size: 13px; }
+  #log { height: 340px; overflow-y: auto; overscroll-behavior: contain; }
+  #log > :global(:first-child) { margin-top: auto; }
+  .keys { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 18px 18px; border-top: 1px solid var(--line); min-height: 124px; align-content: flex-start; transition: opacity .2s; }
+  .keys.off { opacity: .35; pointer-events: none; }
+  .keys :global(button) { min-height: 42px; padding: 8px 15px; border-radius: 99px; border: 1.5px solid var(--link); background: none; color: var(--link); font-size: 15px; font-weight: 500; text-align: left; }
+  .keys :global(button:hover) { background: var(--co); border-color: var(--co); color: #fff; }
+  .owner h2 { margin: 0; font: 800 clamp(26px, 3vw, 38px)/1.05 var(--display); font-variation-settings: 'wdth' 112; letter-spacing: -.02em; }
+  .cnt { display: flex; align-items: baseline; gap: 12px; margin: 14px 0 18px; color: var(--mut); font-size: 17px; }
+  .cnt strong { font: 900 64px/.9 var(--display); font-variation-settings: 'wdth' 112; color: var(--link); font-variant-numeric: tabular-nums; }
+  #feed { list-style: none; margin: 0; padding: 0; min-height: 216px; border-top: 2px solid var(--ink); }
+  #feed :global(li) { padding: 13px 0; border-bottom: 1px solid var(--line); display: grid; gap: 1px; }
+  #feed :global(li b) { font-weight: 600; }
+  #feed :global(li span), #feed :global(.none) { color: var(--mut); font-size: 15px; }
+  #feed :global(.tuyo) { background: light-dark(#fff3c4, #3d3413); margin-inline: -14px; padding-inline: 14px; border-radius: 14px; border-bottom-color: transparent; }
+  #feed :global(.tuyo span) { color: inherit; }
+  #feed :global(.cita b) { color: var(--link); }
+  .fine { font-size: 14px; color: var(--mut); margin: 18px 0 0; max-width: 56ch; }
+  .duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); }
+  .duo h2 { font-size: clamp(28px, 3.4vw, 42px); }
+  .duo ul { list-style: none; margin: 22px 0 0; padding: 0; }
+  .duo li { padding: 15px 0; border-top: 1px solid var(--line); font-size: 18px; line-height: 1.45; max-width: 44ch; }
+  @media (prefers-reduced-motion: no-preference) {
+    #feed :global(li.in) { animation: drop .45s var(--out) both; }
+    @keyframes drop { from { opacity: 0; transform: translateY(-12px); } }
+  }
+  @media (max-width: 860px) {
+    .sim, .duo { grid-template-columns: minmax(0, 1fr); }
+    .chat { max-width: none; }
+    #log { height: 300px; }
+    #feed { min-height: 0; }
+  }
+</style>
