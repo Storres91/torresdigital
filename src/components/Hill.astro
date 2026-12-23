@@ -1,0 +1,36 @@
+---
+/** The Medellín hillside at the foot of a blue header. Two drawings, one composed for wide screens and one for phones. */
+import { hillside } from '../lib/hill.ts';
+interface Props { /** valley: high at both ends, low in the middle. right: climbs to the right. */ shape?: 'valley' | 'right'; seed?: number; /** Draw the empty plot (404). */ lot?: boolean }
+const { shape = 'right', seed = 7, lot = false } = Astro.props;
+const scenes = shape === 'valley'
+  ? [
+      { name: 'wide', ...hillside({ width: 1600, height: 430, slope: (x) => Math.abs(2 * x - 1) ** 2.4, step: 12, climb: 80, seed, lotAt: lot ? 0.7 : undefined }) },
+      { name: 'tall', ...hillside({ width: 400, height: 180, slope: (x) => Math.abs(2 * x - 1) ** 1.6, step: 11, climb: 26, scale: 0.68, seed: seed + 1, lotAt: lot ? 0.42 : undefined }) },
+    ]
+  : [
+      { name: 'wide', ...hillside({ width: 1600, height: 290, slope: (x) => x ** 2.8, step: 8, climb: 50, scale: 0.86, seed }) },
+      { name: 'tall', ...hillside({ width: 400, height: 140, slope: (x) => x ** 2, step: 8, climb: 24, scale: 0.6, seed: seed + 1 }) },
+    ];
+---
+<div class="hill" aria-hidden="true">
+  {scenes.map((s) => (
+    <svg class={s.name} viewBox={`0 0 ${s.width} ${s.height}`}>
+      {s.layers.map((l) => <path fill={l.fill} d={l.d} />)}
+      {s.lot && (
+        <g fill="none" stroke="#fff" stroke-width={s.name === 'wide' ? 2.6 : 2} stroke-linejoin="round">
+          <path fill="var(--co)" stroke-dasharray="7 5" d={`M${s.lot.x} ${s.height + 4}V${s.lot.y}L${s.lot.x + s.lot.w / 2} ${s.lot.y - s.lot.w * 0.26}L${s.lot.x + s.lot.w} ${s.lot.y}V${s.height + 4}`} />
+          <path stroke-linecap="round" d={`M${s.lot.x + s.lot.w / 2} ${s.lot.y + s.lot.h * 0.3}v${s.lot.w * 0.3}m${-s.lot.w * 0.15} ${-s.lot.w * 0.15}h${s.lot.w * 0.3}`} />
+        </g>
+      )}
+    </svg>
+  ))}
+</div>
+
+<style>
+  .hill { position: absolute; inset: auto 0 0; z-index: -1; pointer-events: none; }
+  svg { display: block; width: 100%; height: auto; }
+  .tall { display: none; }
+  @media (max-width: 760px) { .wide { display: none; } .tall { display: block; } }
+  @media print { .hill { display: none; } }
+</style>

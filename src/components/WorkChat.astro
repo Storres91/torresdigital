@@ -1,0 +1,106 @@
+---
+/** "Así se trabaja con nosotros": the visitor picks what to ask and the four steps light up as the answers reach them. */
+import WhatsAppIcon from './WhatsAppIcon.astro';
+import { waLink } from '../data/site.ts';
+---
+<section class="sec work" id="como">
+  <div class="wrap split">
+    <div>
+      <h2>Pregúntanos como si fuera WhatsApp</h2>
+      <p class="lead">Así se trabaja con nosotros: todo pasa en un chat, sin formularios ni reuniones de una hora. Toca una opción y mira cómo sería.</p>
+      <ol id="steps"><li class="on">Nos cuentas qué necesitas</li><li>Te enviamos propuesta y precio por escrito</li><li>Con tu OK y la mitad, construimos</li><li>Revisas, pagas el resto y es tuyo</li></ol>
+    </div>
+    <div class="chat">
+      <div class="ch-h"><img src="/santiago.webp" alt="" width="40" height="40" loading="lazy" decoding="async" /><div><b>Torres Digital</b><small id="work-state">en línea</small></div></div>
+      <div class="ch-b" id="work-log" role="log" aria-live="polite" tabindex="0" aria-label="Conversación de ejemplo"><div class="m u">¡Hola! Somos Torres Digital.</div><div class="m u">Hacemos páginas, asistentes de WhatsApp y software para negocios.</div><div class="m u">¿Qué necesita el tuyo?</div></div>
+      <div class="keys" id="work-keys"></div>
+      <a class="go" id="work-go" href={waLink()} data-umami-event="whatsapp-chat-inicio"><WhatsAppIcon /> Seguir en WhatsApp</a>
+      <p class="ch-n">Aquí las respuestas ya están escritas. En WhatsApp te contesta una persona.</p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { chat, type Option } from '../scripts/chat.ts';
+  import { demoImage } from '../data/demos.ts';
+  import { formatCOP, PRICE } from '../data/pricing.ts';
+  import { waLink } from '../data/site.ts';
+
+  const $ = (id: string) => document.getElementById(id)!;
+  const steps = [...$('steps').children];
+  const go = $('work-go') as HTMLAnchorElement;
+  const asked = new Set<string>();
+  let topic = '';
+
+  /** Steps only move forward: asking about the price after the changes doesn't undo anything. */
+  let reached = 0;
+  const reach = (n: number) => {
+    reached = Math.max(reached, n);
+    steps.forEach((s, i) => s.classList.toggle('on', i <= reached));
+  };
+
+  const time: Option = { say: '¿Cuánto se demora?', reply: ['Depende de qué tan rápido nos mandes la información. Con eso en la mano te damos una fecha por escrito.'], then: () => reach(2) };
+  const change: Option = { say: '¿Y si no me gusta?', reply: ['Te lo mostramos antes de entregarlo y lo ajustamos contigo. La segunda mitad se paga cuando lo veas funcionando.'], then: () => reach(3) };
+  const owner: Option = { say: '¿De quién queda?', reply: ['Tuyo, cuando terminas de pagar. No te amarramos a una mensualidad.'], then: () => reach(3) };
+  const bot: Option = { say: '¿Estoy hablando con un bot?', reply: ['Aquí sí: son respuestas que dejamos escritas. En WhatsApp te lee y te contesta una persona.'] };
+  const send = (text: string): Option => ({ say: '¿Qué les tengo que mandar?', reply: [text], then: () => reach(2) });
+
+  /** After the first answer: the follow-up questions that haven't been asked yet. */
+  function follow(list: Option[]): Option[] {
+    const left = list.filter((o) => !asked.has(o.say)).map((o) => ({
+      ...o,
+      then: () => { asked.add(o.say); o.then?.(); },
+      next: () => follow(list),
+    }));
+    return [...left.slice(0, 4), { say: 'Preguntar por otra cosa', reply: ['Dale. ¿Qué necesita tu negocio?'], then: () => asked.clear() }];
+  }
+  const about = (t: string, list: Option[], price = 1) => ({
+    then: () => { topic = t; reach(price); go.href = waLink(`Hola, vengo de torresdigital.co. ${topic}`); },
+    next: () => follow(list),
+  });
+
+  const start: Option[] = [
+    {
+      say: 'Una página',
+      reply: [
+        { text: 'Con tus precios, tu horario y un botón para pedir o reservar por WhatsApp. Así quedaría una barbería:', image: { src: demoImage('barberia', 'phone'), alt: 'Página de ejemplo de una barbería' } },
+        `Con tu perfil de Google Maps vale ${formatCOP(PRICE.combo)}: la mitad para empezar y la mitad al entregar.`,
+      ],
+      ...about('Quiero una página para mi negocio.', [time, send('Precios, horario, dirección y fotos. Por el mismo chat, como te quede fácil.'), change, owner, bot]),
+    },
+    {
+      say: 'Que WhatsApp conteste solo',
+      reply: ['Un asistente responde precios y horarios, agenda citas y te pasa a ti lo difícil.', 'El precio depende de lo que tenga que hacer. Te lo cotizamos por escrito antes de empezar.'],
+      ...about('Quiero un asistente de WhatsApp para mi negocio.', [send('Tus precios, el horario y las preguntas que más te hacen.'), time, change, bot]),
+    },
+    {
+      say: 'Cobrar sin perseguir',
+      reply: ['El sistema les recuerda el pago a tus clientes, entiende lo que contestan y te muestra quién ya pagó.', 'El precio depende de cuántas facturas manejas. Te lo cotizamos por escrito.'],
+      ...about('Quiero automatizar los cobros de mi negocio.', [send('El Excel donde llevas lo que te deben, como esté.'), time, change, bot]),
+    },
+    {
+      say: 'No sé bien',
+      reply: ['No pasa nada. Cuéntanos qué te quita tiempo en el negocio y te decimos qué tendría sentido.', 'Si una app que ya existe te sirve, te decimos cuál es.'],
+      ...about('No sé bien qué necesito, pero esto me quita tiempo: ', [time, change, owner, bot], 0),
+    },
+  ];
+
+  chat({ log: $('work-log'), keys: $('work-keys'), state: $('work-state'), start, event: 'inicio-chat' });
+</script>
+
+<style>
+  .work { background: var(--card); border-top: 0; }
+  h2 { max-width: 12ch; }
+  ol { list-style: none; padding: 0; margin: 28px 0 0; counter-reset: k; }
+  ol li { counter-increment: k; display: flex; gap: 14px; align-items: center; padding: 11px 0; color: var(--mut); font-weight: 500; transition: color .4s; }
+  ol li::before { content: counter(k); flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; border: 1.5px solid light-dark(#c5cbe0, #3a426b); font: 800 14px/1 var(--display); transition: background .4s, color .4s, border-color .4s; }
+  ol li.on { color: var(--ink); }
+  ol li.on::before { background: var(--co); border-color: var(--co); color: #fff; }
+  .chat { justify-self: center; background: light-dark(#e6eaf6, #10152a); }
+  #work-log { height: 340px; overflow-y: auto; overscroll-behavior: contain; }
+  #work-log > :global(:first-child) { margin-top: auto; }
+  .go { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 50px; margin: 0 18px 12px; border-radius: 99px; background: var(--wa); color: #06281a; font-weight: 600; text-decoration: none; transition: background .2s; }
+  .go:hover { background: #3fe07c; }
+  .go :global(svg) { width: 22px; height: 22px; }
+  @media (max-width: 860px) { .chat { max-width: none; } #work-log { height: 300px; } ol { display: none; } }
+</style>

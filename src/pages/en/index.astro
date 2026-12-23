@@ -2,6 +2,7 @@
 /** /en/: work history for remote roles. Nothing here that isn't on the CV. */
 import Site from '../../layouts/Site.astro';
 import DemoViewer from '../../components/DemoViewer.astro';
+import Hill from '../../components/Hill.astro';
 import { roles, stack } from '../../data/experience.ts';
 import { site, waLink, formatPhone } from '../../data/site.ts';
 
@@ -27,7 +28,7 @@ const schema = {
   <header class="head on-blue">
     <div class="bar0">
       <a class="logo" href="/en/">Santiago Torres</a>
-      <nav aria-label="Sections"><a href="#experience">Experience</a><a href="#work">Work</a><a href="/" lang="es" hreflang="es">Español</a></nav>
+      <nav aria-label="Language"><a href="/" lang="es" hreflang="es">Español</a></nav>
     </div>
     <div class="in" id="contenido">
       <div>
@@ -42,6 +43,7 @@ const schema = {
       <img src={site.photo} alt="Santiago Torres" width="480" height="480" />
     </div>
     <ul class="facts"><li>Medellín, Colombia (UTC−5)</li><li>Native Spanish, C1 English</li><li>Open to remote contract and full-time roles</li></ul>
+    <Hill seed={5} />
   </header>
   <main>
     <section class="wrap xp split" id="experience">
@@ -81,7 +83,7 @@ const schema = {
 </Site>
 
 <style>
-  .head { padding: 0 var(--edge) 36px; }
+  .head { padding: 0 var(--edge) clamp(124px, 10vw, 180px); }
   .bar0, .in, .facts { max-width: 1240px; margin-inline: auto; }
   .bar0 { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 0; }
   .logo { font: 800 18px/1 var(--display); font-variation-settings: 'wdth' 112; text-decoration: none; }
@@ -114,8 +116,6 @@ const schema = {
   @media (max-width: 760px) {
     .in { grid-template-columns: minmax(0, 1fr); }
     .in img { width: 120px; order: -1; border-width: 4px; }
-    nav { gap: 16px; }
-    nav a:first-child { display: none; }
     .go .bigcta { flex-basis: calc(100% - 76px); } /* the floating button lands beside it */
     ol li { grid-template-columns: minmax(0, 1fr); }
   }

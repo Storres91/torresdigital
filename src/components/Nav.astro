@@ -11,15 +11,15 @@ interface Props { wa?: string }
 const { wa } = Astro.props;
 const here = Astro.url.pathname.replace(/\/?$/, '/');
 const current = (href: string) => (href === here ? 'page' : undefined);
-const [ejemplos, ...rest] = mainLinks;
+const [home, ejemplos, ...rest] = mainLinks;
 ---
 <nav class="top" aria-label="Principal">
   <a class="logo" href="/">Torres Digital</a>
   <div class="links">
-    <a href={ejemplos!.href} aria-current={current(ejemplos!.href)}>{ejemplos!.label}</a>
+    {[home!, ejemplos!].map((l) => <a href={l.href} aria-current={current(l.href)}>{l.label}</a>)}
     <div class="drop">
-      <a class:list={['dl', { on: services.some((s) => s.href === here) }]} href="/#servicios">Servicios <svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m2.5 4.5 3.5 3.5 3.5-3.5"/></svg></a>
-      <ul>
+      <button type="button" class:list={['dl', { on: services.some((s) => s.href === here) }]} aria-expanded="false" aria-controls="menu-servicios">Servicios <svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m2.5 4.5 3.5 3.5 3.5-3.5"/></svg></button>
+      <ul id="menu-servicios">
         {services.map((s) => <li><a href={s.href} aria-current={current(s.href)}><b>{s.label}</b><small>{s.note}</small></a></li>)}
       </ul>
     </div>
@@ -34,9 +34,7 @@ const [ejemplos, ...rest] = mainLinks;
     <button class="burger" type="button" popovertarget="menu" popovertargetaction="hide">Cerrar</button>
   </div>
   <ul class="big">
-    <li><a href="/" aria-current={current('/')}>Inicio</a></li>
-    <li><a href="/ejemplos/" aria-current={current('/ejemplos/')}>Ejemplos</a></li>
-    <li><a href="/precios/" aria-current={current('/precios/')}>Precios</a></li>
+    {mainLinks.map((l) => <li><a href={l.href} aria-current={current(l.href)}>{l.label}</a></li>)}
   </ul>
   <ul class="small">
     {services.map((s) => <li><a href={s.href} aria-current={current(s.href)}><b>{s.label}</b><small>{s.note}</small></a></li>)}
@@ -44,23 +42,33 @@ const [ejemplos, ...rest] = mainLinks;
 </div>
 
 <script>
-  // Links to a section of the page you're already on should also close the sheet.
-  const menu = document.getElementById('menu');
-  menu?.addEventListener('click', (e) => {
-    if ((e.target as Element).closest('a')) menu.hidePopover?.();
-  });
+  // The Servicios menu opens with a mouse passing over it, a tap or the keyboard, and closes on the way out.
+  const drop = document.querySelector<HTMLElement>('.drop');
+  const button = drop?.querySelector('button');
+  if (drop && button) {
+    const open = (yes: boolean) => button.setAttribute('aria-expanded', String(yes));
+    const mouse = (e: PointerEvent) => e.pointerType === 'mouse';
+    drop.addEventListener('pointerenter', (e) => mouse(e) && open(true));
+    drop.addEventListener('pointerleave', (e) => mouse(e) && open(false));
+    // With a mouse it's already open by the time it's clicked: leave it open.
+    button.addEventListener('click', (e) => open((e as PointerEvent).pointerType === 'mouse' || button.ariaExpanded !== 'true'));
+    drop.addEventListener('focusout', (e) => { if (!drop.contains(e.relatedTarget as Node | null)) open(false); });
+    document.addEventListener('pointerdown', (e) => { if (!drop.contains(e.target as Node)) open(false); });
+    drop.addEventListener('keydown', (e) => { if (e.key === 'Escape') { open(false); button.focus(); } });
+  }
 </script>
 
 <style>
   .top { max-width: 1240px; margin: 0 auto; display: flex; align-items: center; gap: 24px; padding: 20px 0; position: relative; z-index: 20; }
   .logo { font: 800 18px/1 var(--display); font-variation-settings: 'wdth' 112; text-decoration: none; letter-spacing: -.01em; padding: 12px 0; }
   .links { display: flex; align-items: center; gap: clamp(16px, 2vw, 26px); margin-inline: auto; font-size: 15px; }
+  .dl { border: 0; background: none; font: inherit; }
   .links > a, .dl { text-decoration: none; color: rgb(255 255 255 / .88); padding: 10px 0; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
-  .links > a:hover, .dl:hover, .drop:focus-within .dl { color: #fff; }
+  .links > a:hover, .dl:hover, .dl[aria-expanded='true'] { color: #fff; }
   .links > a[aria-current], .dl.on { color: #fff; box-shadow: inset 0 -2px 0 #fff; }
   .drop { position: relative; }
   .drop ul { position: absolute; top: 100%; left: 50%; width: 300px; margin: 0; padding: 8px; list-style: none; border-radius: 22px; background: #fff; color: var(--night); box-shadow: 0 30px 60px -20px rgb(5 10 60 / .6); translate: -50% 6px; opacity: 0; visibility: hidden; transition: opacity .18s, translate .18s var(--out), visibility .18s; }
-  .drop:hover ul, .drop:focus-within ul { opacity: 1; visibility: visible; translate: -50% 0; }
+  .dl[aria-expanded='true'] + ul { opacity: 1; visibility: visible; translate: -50% 0; }
   .drop ul a { display: block; padding: 11px 14px; border-radius: 15px; text-decoration: none; }
   .drop ul a:hover, .drop ul a[aria-current] { background: #eef1ff; }
   .drop b { display: block; font-weight: 600; }
