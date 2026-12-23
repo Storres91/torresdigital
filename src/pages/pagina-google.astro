@@ -5,6 +5,7 @@
  */
 import Site from '../layouts/Site.astro';
 import Nav from '../components/Nav.astro';
+import Hill from '../components/Hill.astro';
 import Receipt from '../components/Receipt.astro';
 import WhatsAppIcon from '../components/WhatsAppIcon.astro';
 import { PRICE, formatCOP, included, steps } from '../data/pricing.ts';
@@ -35,7 +36,7 @@ const wa = 'Hola, vi Página + Google y quiero más información.';
         <a href="https://ejemplos.torresdigital.co/barberia/" data-umami-event="demo-open-barberia"><img src={demoImage('barberia', 'phone')} alt="Ejemplo: página de una barbería en el celular" width={shot.phone[0]} height={shot.phone[1]} /></a>
         <figcaption>Ejemplo con un negocio ficticio. Tóquelo para abrirlo.</figcaption>
       </figure>
-    </div></section>
+    </div><Hill seed={9} /></section>
 
     <section class="wrap cols">
       <div>
@@ -60,7 +61,7 @@ const wa = 'Hola, vi Página + Google y quiero más información.';
 
 <style>
   .flyer { padding-top: 0; }
-  .top0 { padding-bottom: clamp(36px, 5vw, 56px); }
+  .top0 { padding-bottom: clamp(160px, 14vw, 250px); }
   .nv { padding: 0 var(--edge); }
   .topin { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 260px); gap: var(--gap); align-items: center; }
   .mark, .paper-foot { display: none; }

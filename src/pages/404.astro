@@ -2,6 +2,7 @@
 /** 404: the homepage hero with the wordmark swapped for the error, and a way out that fits a studio that makes pages. */
 import Site from '../layouts/Site.astro';
 import Nav from '../components/Nav.astro';
+import Hill from '../components/Hill.astro';
 import WhatsAppIcon from '../components/WhatsAppIcon.astro';
 import { waLink } from '../data/site.ts';
 const wa = 'Hola, vengo de torresdigital.co. Llegué a una página que no existe.';
@@ -23,6 +24,7 @@ const wa = 'Hola, vengo de torresdigital.co. Llegué a una página que no existe
         <ul><li><a href="/">Inicio</a></li><li><a href="/ejemplos/">Ejemplos</a></li><li><a href="/precios/">Precios</a></li></ul>
       </div>
     </main>
+    <Hill shape="valley" seed={11} lot />
   </div>
 </Site>
 
@@ -43,7 +45,7 @@ const wa = 'Hola, vengo de torresdigital.co. Llegué a una página que no existe
 </script>
 
 <style>
-  .lost { min-height: 100svh; padding: 0 var(--edge) clamp(48px, 7vh, 80px); display: flex; flex-direction: column; }
+  .lost { min-height: 100svh; padding: 0 var(--edge) clamp(120px, 17vh, 180px); display: flex; flex-direction: column; }
   .lost :global(.top) { width: 100%; }
   main { margin: auto; width: 100%; max-width: 1240px; text-align: center; padding-top: 16px; }
   .url { display: flex; width: fit-content; align-items: center; gap: 6px; max-width: min(100%, 460px); margin: 0 auto; padding: 8px 18px 8px 14px; border-radius: 99px; background: rgb(14 18 40 / .72); font-size: 14px; }
@@ -51,7 +53,7 @@ const wa = 'Hola, vengo de torresdigital.co. Llegué a una página que no existe
   .url i:nth-child(2) { background: #ffbd2e; }
   .url i:nth-child(3) { background: #28c840; }
   .url span { margin-left: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .big { position: relative; display: inline-flex; justify-content: center; margin-top: clamp(10px, 2vh, 24px); font: 900 clamp(150px, min(33vw, 46vh), 440px)/.86 var(--display); font-variation-settings: 'wdth' 125; letter-spacing: -.045em; color: #fff; }
+  .big { position: relative; display: inline-flex; justify-content: center; margin-top: clamp(10px, 2vh, 24px); font: 900 clamp(150px, min(33vw, 40vh), 440px)/.86 var(--display); font-variation-settings: 'wdth' 125; letter-spacing: -.045em; color: #fff; }
   .o { color: transparent; -webkit-text-stroke: clamp(2px, .28vw, 4px) #fff; transform: rotate(calc(var(--px, 0) * 14deg)); transition: transform .8s var(--out); }
   .tile { position: absolute; display: grid; place-items: center; aspect-ratio: 1; border-radius: 24%; box-shadow: 0 30px 60px -20px rgb(5 10 60 / .55); transform: translate(calc(var(--px, 0) * 34px), calc(var(--py, 0) * 24px)); transition: transform .8s var(--out); }
   .tile svg { width: 48%; height: 48%; }
@@ -72,5 +74,5 @@ const wa = 'Hola, vengo de torresdigital.co. Llegué a una página que no existe
     @keyframes tpop { from { scale: .4; opacity: 0; } }
     @keyframes float { from { translate: 0 -7px; } to { translate: 0 7px; } }
   }
-  @media (max-width: 760px) { .big { font-size: min(37vw, 38vh); } .go { flex-direction: column; } .tile { animation-iteration-count: 1, 1; } }
+  @media (max-width: 760px) { .big { font-size: min(37vw, 38vh); } .lost { padding-bottom: 130px; } .go { flex-direction: column; } .tile { animation-iteration-count: 1, 1; } }
 </style>

@@ -48,14 +48,13 @@ main :focus-visible { outline-color: var(--link); }
 .split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--gap); align-items: start; }
 .h2, .sec h2 { margin: 0; font: 800 clamp(32px, 4.6vw, 52px)/1.05 var(--display); font-variation-settings: 'wdth' 112; letter-spacing: -.02em; text-wrap: balance; }
 .h3 { margin: 0; font: 700 22px/1.2 var(--display); font-variation-settings: 'wdth' 112; }
-.lead { color: var(--mut); font-size: 17px; max-width: 52ch; margin: 14px 0 0; }
+.lead { color: var(--mut); font-size: 17px; max-width: 52ch; margin: 14px 0 0; text-wrap: pretty; }
 .more { font-weight: 600; color: var(--link); text-decoration: none; }
 .more:hover { text-decoration: underline; }
 .tag { font: 500 12px/1 var(--sans); padding: 5px 9px; border-radius: 99px; border: 1px solid var(--line); color: var(--mut); white-space: nowrap; }
 
 /* Cobalt surfaces: page heads, closing block, 404 */
 .on-blue { background: var(--co); color: var(--bone); position: relative; isolation: isolate; overflow: hidden; }
-.on-blue::before { content: ''; position: absolute; inset: 0; z-index: -1; background: radial-gradient(60% 50% at 50% 38%, #4d63ff 0%, transparent 70%), radial-gradient(40% 40% at 85% 100%, #0d22b8 0%, transparent 70%); }
 
 /* Main action: white pill with the green WhatsApp glyph */
 .bigcta { display: inline-flex; align-items: center; justify-content: space-between; gap: 12px; background: #fff; color: var(--night); text-decoration: none; font-weight: 600; font-size: 18px; border: 0; border-radius: 99px; padding: 8px 8px 8px 24px; transition: background .2s, transform .2s var(--out); }
@@ -93,6 +92,10 @@ main :focus-visible { outline-color: var(--link); }
 .m.u { align-self: flex-start; background: light-dark(#fff, #232a47); border-bottom-left-radius: 4px; }
 .m img { display: block; width: 130px; height: 170px; object-fit: cover; object-position: top; border-radius: 10px; margin-top: 8px; }
 .m.in { animation: pop .45s cubic-bezier(.2, .9, .3, 1.3) both; }
+.keys { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 18px 18px; align-content: flex-start; transition: opacity .2s; }
+.keys.off { opacity: .35; pointer-events: none; }
+.keys button { min-height: 44px; padding: 8px 15px; border-radius: 99px; border: 1.5px solid var(--link); background: none; color: var(--link); font-size: 15px; font-weight: 500; text-align: left; }
+.keys button:hover { background: var(--co); border-color: var(--co); color: #fff; }
 .ch-n { margin: 0; padding: 0 18px 14px; font-size: 12px; color: var(--mut); text-align: center; }
 @keyframes pop { from { opacity: 0; transform: translateY(10px) scale(.96); } }
 

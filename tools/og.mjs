@@ -1,5 +1,5 @@
 /**
- * Draws the link preview images (public/og/*.jpg, 1200x630) from the built site, so they always match its type, colours and prices.
+ * Draws the link preview images (public/og/*.jpg and the homepage's public/og.jpg, 1200x630) from the built site, so they always match its type, colours and prices.
  * JPG on purpose: WhatsApp shows no preview for a WebP.
  *
  *   npm run build && npx astro preview &
@@ -27,11 +27,17 @@ const cards = {
   en: { brand: 'Santiago Torres', title: 'Backend that handles money, front ends people can use', size: 62, sub: 'Software developer in Medellín', art: '<img class="me" src="/santiago.webp">' },
 };
 
+/** The homepage's preview is its own first screen, without the parts that only make sense on the page. */
+const home = `
+  .bubble,.ask,.note,.status,nav.top{display:none!important}
+  .hero{height:630px!important;min-height:0!important;padding-top:44px!important;overflow:hidden}
+  .tile{animation:none!important}.t-wa,.t-bot{bottom:auto!important;top:340px!important}.t-bot{right:1%!important}`;
+
 const css = `
   body{width:1200px;height:630px;overflow:hidden}
   .card{position:relative;width:1200px;height:630px;overflow:hidden;background:var(--co);color:#fff;isolation:isolate}
-  .card::before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(60% 60% at 40% 40%,#4d63ff 0%,transparent 70%),radial-gradient(45% 60% at 100% 100%,#0d22b8 0%,transparent 70%)}
-  .txt{position:absolute;left:64px;top:56px;bottom:56px;width:600px;display:flex;flex-direction:column}
+  .card .hill{position:absolute;inset:auto 0 0;z-index:-1}
+  .txt{position:absolute;left:64px;top:56px;bottom:142px;width:600px;display:flex;flex-direction:column}
   .txt b{font:800 30px/1 var(--display);font-variation-settings:'wdth' 112}
   .txt h1{margin:auto 0 0;font:800 72px/.98 var(--display);font-variation-settings:'wdth' 116;letter-spacing:-.03em;text-wrap:balance}
   .txt p{margin:22px 0 0;font-size:30px;line-height:1.3}
@@ -41,12 +47,20 @@ const css = `
   .shot{position:absolute;height:auto;box-shadow:0 40px 60px -20px rgb(5 10 60 / .7)}`;
 
 const browser = await chromium.launch();
-const names = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(cards);
+const names = process.argv.slice(2).length ? process.argv.slice(2) : ['inicio', ...Object.keys(cards)];
 await Promise.all(names.map(async (name) => {
-  const c = cards[name];
+  const c = cards[name] ?? {};
   const context = await browser.newContext({ viewport: { width: c.view ?? 1200, height: 900 }, deviceScaleFactor: 2, colorScheme: 'light', reducedMotion: 'reduce' });
   await context.route(/umami/, (r) => r.abort());
   const page = await context.newPage();
+  if (name === 'inicio') {
+    await page.setViewportSize({ width: 1200, height: 630 });
+    await page.goto(base);
+    await page.addStyleTag({ content: home });
+    await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({ path: `${out}../og.jpg`, type: 'jpeg', quality: 82, scale: 'css' });
+    return context.close();
+  }
   let art = c.art ?? '';
   if (c.shot) {
     const [path, selector, style] = c.shot;
@@ -61,7 +75,9 @@ await Promise.all(names.map(async (name) => {
   // Any page of the site brings its fonts and colour variables.
   await page.goto(base + '/privacidad/');
   await page.evaluate(([html, style]) => {
+    const hill = document.querySelector('.hill');
     document.body.innerHTML = html;
+    document.querySelector('.card').append(hill);
     document.head.append(Object.assign(document.createElement('style'), { textContent: style }));
   }, [`<div class="card"><div class="txt"><b>${c.brand ?? 'Torres Digital'}</b><h1 style="${c.size ? `font-size:${c.size}px` : ''}">${c.title}</h1>${c.sub ? `<p>${c.sub}</p>` : ''}</div>${art}</div>`, css]);
   await page.evaluate(async () => { await document.fonts.ready; await Promise.all([...document.images].map((i) => i.decode())); });

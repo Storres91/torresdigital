@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { demos } from '../src/data/demos.ts';
 import { PRICE, formatCOP, quote, quoteText } from '../src/data/pricing.ts';
-import { indexed } from '../src/data/pages.ts';
+import { indexed, mainLinks, services } from '../src/data/pages.ts';
 import { site, formatPhone, waLink } from '../src/data/site.ts';
 
 const none = { pagina: false, google: false, whatsapp: false, secciones: 0, dominio: false, mantenimiento: false };
@@ -18,6 +18,11 @@ test('every page in the menu and sitemap exists', () => {
     const name = p.replace(/^\/|\/$/g, '') || 'index';
     assert.ok(existsSync(file(`src/pages/${name}.astro`)) || existsSync(file(`src/pages/${name}/index.astro`)), p);
   }
+});
+
+test('the menu starts at the homepage and only opens pages', () => {
+  assert.equal(mainLinks[0]?.href, '/');
+  for (const l of [...mainLinks, ...services]) assert.ok(indexed.includes(l.href), l.href);
 });
 
 test('prices format the Colombian way', () => {

@@ -74,44 +74,35 @@ const wa = 'Hola, vi el asistente de WhatsApp en torresdigital.co y quiero uno p
 </Site>
 
 <script>
-  /** A tiny scripted conversation. Each option says what the customer writes, what the assistant answers and what the owner gets. */
+  import { chat, type Option } from '../scripts/chat.ts';
+
+  /** What the owner gets after each answer. */
   type Card = { kind: 'auto' | 'cita' | 'tuyo'; title: string; text: string };
-  type Option = { say: string; reply: string[]; card?: Card; next?: Option[] };
 
   const $ = (id: string) => document.getElementById(id)!;
-  const log = $('log'), keys = $('keys'), feed = $('feed'), state = $('state');
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let solved = 0, busy = false;
+  const feed = $('feed');
+  let solved = 0;
 
   const book = (what: string, price: string): Option[] =>
     ['3:15 p. m.', '4:45 p. m.', '6:15 p. m.'].map((h) => ({
       say: `A las ${h}`,
       reply: [`Listo, te esperamos mañana a las ${h} para ${what.toLowerCase()}. Vale ${price}. Si no alcanzas a llegar, escríbeme por aquí y la movemos.`],
-      card: { kind: 'cita', title: `Cita nueva: ${what}`, text: `Mañana, ${h} · ${price} · 300 555 0142` },
+      then: () => card({ kind: 'cita', title: `Cita nueva: ${what}`, text: `Mañana, ${h} · ${price} · 300 555 0142` }),
     }));
 
   const home: Option[] = [
-    { say: '¿Cuánto vale el corte?', reply: ['El corte clásico vale $25.000 y corte + barba $40.000. ¿Te aparto un turno?'], card: { kind: 'auto', title: 'Preguntaron un precio', text: 'Corte clásico y corte + barba. Ya quedó contestado.' } },
-    { say: '¿Hasta qué hora abren hoy?', reply: ['De lunes a jueves abrimos de 10 a. m. a 8 p. m., viernes y sábado de 9 a. m. a 9 p. m., y los domingos hasta las 3 p. m.'], card: { kind: 'auto', title: 'Preguntaron el horario', text: 'Ya quedó contestado.' } },
+    { say: '¿Cuánto vale el corte?', reply: ['El corte clásico vale $25.000 y corte + barba $40.000. ¿Te aparto un turno?'], then: () => card({ kind: 'auto', title: 'Preguntaron un precio', text: 'Corte clásico y corte + barba. Ya quedó contestado.' }) },
+    { say: '¿Hasta qué hora abren hoy?', reply: ['De lunes a jueves abrimos de 10 a. m. a 8 p. m., viernes y sábado de 9 a. m. a 9 p. m., y los domingos hasta las 3 p. m.'], then: () => card({ kind: 'auto', title: 'Preguntaron el horario', text: 'Ya quedó contestado.' }) },
     {
       say: 'Quiero reservar para mañana', reply: ['Claro. ¿Qué te vas a hacer?'],
-      next: [
-        { say: 'Corte clásico', reply: ['Para mañana me quedan estas horas:'], next: book('Corte clásico', '$25.000') },
-        { say: 'Corte + barba', reply: ['Para mañana me quedan estas horas:'], next: book('Corte + barba', '$40.000') },
+      next: () => [
+        { say: 'Corte clásico', reply: ['Para mañana me quedan estas horas:'], next: () => book('Corte clásico', '$25.000') },
+        { say: 'Corte + barba', reply: ['Para mañana me quedan estas horas:'], next: () => book('Corte + barba', '$40.000') },
       ],
     },
-    { say: 'Quedé mal con el último corte', reply: ['Qué pena contigo. Esto lo tiene que ver una persona: ya le avisé a Andrés y él te escribe por aquí mismo.'], card: { kind: 'tuyo', title: 'Te toca a ti', text: 'Un cliente quedó inconforme con su corte. El asistente no le prometió nada; el chat está esperándote.' } },
+    { say: 'Quedé mal con el último corte', reply: ['Qué pena contigo. Esto lo tiene que ver una persona: ya le avisé a Andrés y él te escribe por aquí mismo.'], then: () => card({ kind: 'tuyo', title: 'Te toca a ti', text: 'Un cliente quedó inconforme con su corte. El asistente no le prometió nada; el chat está esperándote.' }) },
   ];
-  let menu = home;
 
-  const wait = (ms: number) => new Promise((r) => setTimeout(r, calm ? 0 : ms));
-  function bubble(side: 'c' | 'u', text: string) {
-    const d = document.createElement('div');
-    d.className = `m ${side} in`;
-    d.textContent = text;
-    log.append(d);
-    log.scrollTo({ top: log.scrollHeight, behavior: calm ? 'auto' : 'smooth' });
-  }
   function card(c: Card) {
     feed.querySelector('.none')?.remove();
     const li = document.createElement('li');
@@ -128,37 +119,7 @@ const wa = 'Hola, vi el asistente de WhatsApp en torresdigital.co y quiero uno p
       $('solo-t').textContent = solved === 1 ? 'mensaje resuelto sin ti' : 'mensajes resueltos sin ti';
     }
   }
-  function options(list: Option[]) {
-    menu = list;
-    keys.replaceChildren(...list.map((o) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.textContent = o.say;
-      b.addEventListener('click', () => pick(o));
-      return b;
-    }));
-  }
-  async function pick(o: Option) {
-    if (busy) return;
-    busy = true;
-    const typed = keys.contains(document.activeElement);
-    keys.classList.add('off');
-    window.umami?.track('asistente-simulacion');
-    bubble('c', o.say);
-    await wait(450);
-    for (const r of o.reply) {
-      state.textContent = 'escribiendo…';
-      await wait(900);
-      state.textContent = 'en línea';
-      bubble('u', r);
-    }
-    if (o.card) { await wait(350); card(o.card); }
-    options(o.next ?? home);
-    keys.classList.remove('off');
-    if (typed) keys.querySelector('button')?.focus({ preventScroll: true });
-    busy = false;
-  }
-  options(menu);
+  chat({ log: $('log'), keys: $('keys'), state: $('state'), start: home, event: 'asistente-simulacion' });
 </script>
 
 <style>
@@ -168,10 +129,7 @@ const wa = 'Hola, vi el asistente de WhatsApp en torresdigital.co y quiero uno p
   .av { background: #d92b2b; color: #fff; font-size: 13px; }
   #log { height: 340px; overflow-y: auto; overscroll-behavior: contain; }
   #log > :global(:first-child) { margin-top: auto; }
-  .keys { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 18px 18px; border-top: 1px solid var(--line); min-height: 124px; align-content: flex-start; transition: opacity .2s; }
-  .keys.off { opacity: .35; pointer-events: none; }
-  .keys :global(button) { min-height: 42px; padding: 8px 15px; border-radius: 99px; border: 1.5px solid var(--link); background: none; color: var(--link); font-size: 15px; font-weight: 500; text-align: left; }
-  .keys :global(button:hover) { background: var(--co); border-color: var(--co); color: #fff; }
+  .keys { border-top: 1px solid var(--line); min-height: 124px; }
   .owner h2 { margin: 0; font: 800 clamp(26px, 3vw, 38px)/1.05 var(--display); font-variation-settings: 'wdth' 112; letter-spacing: -.02em; }
   .cnt { display: flex; align-items: baseline; gap: 12px; margin: 14px 0 18px; color: var(--mut); font-size: 17px; }
   .cnt strong { font: 900 64px/.9 var(--display); font-variation-settings: 'wdth' 112; color: var(--link); font-variant-numeric: tabular-nums; }
